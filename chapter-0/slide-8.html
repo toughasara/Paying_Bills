@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Situational Dialogue - Boston English Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Epilogue:wght@300;400;500;600;700;800;900&family=Cabinet+Grotesk:wght@400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Epilogue', 'sans-serif'],
+                        display: ['Cabinet Grotesk', 'sans-serif']
+                    },
+                    colors: {
+                        green: {
+                            500: '#00E5A0',
+                            600: '#00C48A',
+                        },
+                        violet: {
+                            500: '#7C3AED',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .glass-panel {
+            background: rgba(12, 30, 53, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .shorts-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 315px;
+            aspect-ratio: 9/16;
+            margin: 0 auto;
+            border-radius: 2.5rem;
+            overflow: hidden;
+            background: #000;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+            border: 4px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .shorts-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 229, 160, 0.2); border-radius: 10px; }
+
+        .line-card {
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 1.5rem;
+        }
+        
+        .line-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(0, 229, 160, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .play-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .play-btn:hover {
+            background: #00E5A0;
+            color: #050A14;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+
+<body class="h-full bg-[#050A14] font-sans text-slate-50 overflow-y-auto custom-scrollbar">
+    <div class="relative z-10 flex min-h-[100dvh] flex-col p-6 sm:p-10">
+        <header class="text-center mb-12 opacity-0 header-anim">
+            <h1 class="font-display text-4xl font-black mb-3 text-white">Situational <span class="text-violet-500 italic">Dialogue</span></h1>
+            <p class="text-slate-500 uppercase text-[10px] font-black tracking-[0.4em]">Unit 05 — Opening an Account</p>
+        </header>
+
+        <main class="max-w-4xl mx-auto w-full space-y-16">
+            <div class="opacity-0 content-anim flex flex-col items-center">
+                <div class="shorts-wrapper group">
+                    <iframe src="https://www.youtube.com/embed/tS_hc5bFpsA" title="Bank Interaction Shorts" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <div class="opacity-0 content-anim space-y-10" style="transition-delay: 200ms">
+                <div class="glass-panel rounded-[3rem] p-8 sm:p-12 space-y-6">
+                    <div class="mb-8 flex items-center justify-between border-b border-white/5 pb-4">
+                        <span class="text-[10px] font-black uppercase tracking-widest text-violet-500">Dialogue Transcript</span>
+                        <div class="flex gap-1">
+                            <div class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
+                            <div class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" style="animation-delay: 0.2s"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Bank Employee: Good morning.', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-violet-400 block mb-1">Bank Employee:</b>
+                                <p class="text-lg font-medium text-slate-200">Good morning.</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Customer: Good morning, sir.', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-green-400 block mb-1">Customer:</b>
+                                <p class="text-lg font-medium text-slate-200">Good morning, sir.</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Bank Employee: How can I help you today?', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-violet-400 block mb-1">Bank Employee:</b>
+                                <p class="text-lg font-medium text-slate-200">How can I help you today?</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Customer: I\'d like to open a new savings account.', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-green-400 block mb-1">Customer:</b>
+                                <p class="text-lg font-medium text-slate-200">I'd like to open a new savings account.</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Bank Employee: Sure. Do you have your ID card with you?', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-violet-400 block mb-1">Bank Employee:</b>
+                                <p class="text-lg font-medium text-slate-200">Sure. Do you have your ID card with you?</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Customer: Yes, here it is.', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-green-400 block mb-1">Customer:</b>
+                                <p class="text-lg font-medium text-slate-200">Yes, here it is.</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Bank Employee: Thank you. Please fill out this form.', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-violet-400 block mb-1">Bank Employee:</b>
+                                <p class="text-lg font-medium text-slate-200">Thank you. Please fill out this form.</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Customer: Okay. Do I need to give a photo too?', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-green-400 block mb-1">Customer:</b>
+                                <p class="text-lg font-medium text-slate-200">Okay. Do I need to give a photo too?</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Bank Employee: Yes. One passport-size photo is required.', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-violet-400 block mb-1">Bank Employee:</b>
+                                <p class="text-lg font-medium text-slate-200">Yes. One passport-size photo is required.</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Customer: All right. I have one with me.', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-green-400 block mb-1">Customer:</b>
+                                <p class="text-lg font-medium text-slate-200">All right. I have one with me.</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Bank Employee: Perfect. How much would you like to deposit today?', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-violet-400 block mb-1">Bank Employee:</b>
+                                <p class="text-lg font-medium text-slate-200">Perfect. How much would you like to deposit today?</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Customer: I\'d like to deposit $500.', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-green-400 block mb-1">Customer:</b>
+                                <p class="text-lg font-medium text-slate-200">I'd like to deposit $500.</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Bank Employee: No problem. Please hand me the cash.', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-violet-400 block mb-1">Bank Employee:</b>
+                                <p class="text-lg font-medium text-slate-200">No problem. Please hand me the cash.</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Customer: Here you go.', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-green-400 block mb-1">Customer:</b>
+                                <p class="text-lg font-medium text-slate-200">Here you go.</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Bank Employee: Thank you. I\'ll enter the details into the system.', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-violet-400 block mb-1">Bank Employee:</b>
+                                <p class="text-lg font-medium text-slate-200">Thank you. I'll enter the details into the system.</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Customer: How long will it take to get my account active?', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-green-400 block mb-1">Customer:</b>
+                                <p class="text-lg font-medium text-slate-200">How long will it take to get my account active?</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Bank Employee: Just a few minutes. You\'ll also receive an ATM card soon.', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-violet-400 block mb-1">Bank Employee:</b>
+                                <p class="text-lg font-medium text-slate-200">Just a few minutes. You'll also receive an ATM card soon.</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 flex items-start gap-4">
+                            <button onclick="speak('Customer: Great. Thank you for your help.', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-green-400 block mb-1">Customer:</b>
+                                <p class="text-lg font-medium text-slate-200">Great. Thank you for your help.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-center pb-20">
+                    <button onclick="goToNextSlide()" class="group relative flex items-center gap-6 px-16 py-6 bg-white text-slate-900 font-black rounded-[2.5rem] shadow-2xl hover:scale-105 active:scale-95 transition-all">
+                        <span>Continue to Vocabulary</span>
+                        <div class="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center transition-transform group-hover:translate-x-1">
+                            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let currentUtterance = null;
+
+        function speak(text, btn) {
+            const dialogueText = text.includes(':') ? text.split(':')[1].trim() : text;
+            
+            window.speechSynthesis.cancel();
+            
+            const utter = new SpeechSynthesisUtterance(dialogueText);
+            utter.lang = 'en-US';
+            utter.rate = 0.85;
+            
+            utter.onstart = () => {
+                btn.classList.add('bg-green-500', 'text-slate-900', 'scale-110');
+            };
+            
+            utter.onend = () => {
+                btn.classList.remove('bg-green-500', 'text-slate-900', 'scale-110');
+                if (currentUtterance === utter) currentUtterance = null;
+            };
+
+            utter.onerror = () => {
+                btn.classList.remove('bg-green-500', 'text-slate-900', 'scale-110');
+                currentUtterance = null;
+            };
+
+            currentUtterance = utter;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function goToNextSlide() {
+            try {
+                if (window.parent && typeof window.parent.nextSlide === 'function') {
+                    window.parent.nextSlide();
+                    return;
+                }
+            } catch (e) {}
+            window.location.href = 'slide-9.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            gsap.to('.header-anim', { opacity: 1, y: 0, duration: 0.8, delay: 0.2 });
+            gsap.to('.content-anim', { opacity: 1, y: 0, duration: 0.8, stagger: 0.3, delay: 0.4 });
+        });
+
+        window.setTheme = (theme) => {
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+        };
+    </script>
+</body>
+
+</html>

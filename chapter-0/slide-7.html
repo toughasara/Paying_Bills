@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reading Lab - Boston English Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Epilogue:wght@300;400;500;600;700;800;900&family=Cabinet+Grotesk:wght@400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Epilogue', 'sans-serif'],
+                        display: ['Cabinet Grotesk', 'sans-serif']
+                    },
+                    colors: {
+                        green: {
+                            500: '#00E5A0',
+                            600: '#00C48A',
+                        },
+                        violet: {
+                            500: '#7C3AED',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .glass-panel {
+            background: rgba(12, 30, 53, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .bill-container {
+            border-radius: 2rem;
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .bill-container:hover {
+            transform: scale(1.01);
+            background: rgba(255,255,255,0.04);
+            border-color: rgba(0, 229, 160, 0.2);
+        }
+
+        .q-input {
+            background: rgba(255,255,255,0.03);
+            border: 1.5px solid rgba(255,255,255,0.1);
+            border-radius: 1.5rem;
+            padding: 1.25rem 1.5rem;
+            color: #fff;
+            width: 100%;
+            font-weight: 700;
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .q-input:focus {
+            border-color: #00E5A0;
+            background: rgba(0, 229, 160, 0.05);
+            box-shadow: 0 0 20px rgba(0, 229, 160, 0.1);
+        }
+
+        .q-input.correct {
+            border-color: #00E5A0 !important;
+            background: rgba(0, 229, 160, 0.1) !important;
+            color: #00E5A0;
+        }
+
+        .q-input.wrong {
+            border-color: #ef4444 !important;
+            background: rgba(239, 68, 68, 0.1) !important;
+            color: #ef4444;
+        }
+
+        .check-btn {
+            background: #fff;
+            color: #050A14;
+            padding: 1.25rem 2rem;
+            border-radius: 1.5rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(255,255,255,0.1);
+        }
+
+        .check-btn:hover:not(:disabled) {
+            transform: translateY(-5px);
+            background: #00E5A0;
+            box-shadow: 0 15px 40px rgba(0, 229, 160, 0.3);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 229, 160, 0.2); border-radius: 10px; }
+
+        .image-glow {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(0, 229, 160, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+        .bill-container:hover .image-glow { opacity: 1; }
+    </style>
+</head>
+
+<body class="h-full bg-[#050A14] font-sans text-slate-50 overflow-y-auto custom-scrollbar">
+    <div class="relative z-10 flex min-h-[100dvh] flex-col p-6 sm:p-10">
+        <header class="flex flex-col items-center text-center mb-16 opacity-0 header-anim">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-green-500 to-violet-500 flex items-center justify-center shadow-2xl mb-6">
+                <span class="text-3xl">📖</span>
+            </div>
+            <span class="text-[10px] font-black uppercase tracking-[0.5em] text-green-500 mb-3">Reading Comprehension</span>
+            <h1 class="font-display text-4xl sm:text-6xl font-black mb-6 tracking-tight">Utility Bill <span class="text-green-500">Analysis</span></h1>
+            <p class="text-slate-400 text-lg max-w-2xl">Read this bill and answer the questions that follow with precision.</p>
+        </header>
+
+        <main class="max-w-6xl mx-auto w-full space-y-16 pb-20">
+            <div class="opacity-0 content-anim flex justify-center">
+                <div class="bill-container relative overflow-hidden p-6 shadow-2xl group max-w-2xl">
+                    <div class="image-glow"></div>
+                    <img src="../assets/bill.png" alt="Utility Bill" class="relative z-10 w-full h-auto rounded-xl shadow-lg">
+                    <div class="absolute inset-0 border-[20px] border-white/5 rounded-3xl pointer-events-none"></div>
+                </div>
+            </div>
+
+            <div class="opacity-0 content-anim space-y-10" style="transition-delay: 200ms">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="glass-panel p-10 rounded-[2.5rem] space-y-6 group">
+                        <div class="flex items-center gap-4 border-b border-white/5 pb-4">
+                            <span class="text-3xl">01</span>
+                            <h3 class="font-display font-black text-xl">What service is this bill for?</h3>
+                        </div>
+                        <input type="text" id="ans-0" class="q-input" placeholder="Enter service type...">
+                    </div>
+
+                    <div class="glass-panel p-10 rounded-[2.5rem] space-y-6 group">
+                        <div class="flex items-center gap-4 border-b border-white/5 pb-4">
+                            <span class="text-3xl">02</span>
+                            <h3 class="font-display font-black text-xl">What is the account number?</h3>
+                        </div>
+                        <input type="text" id="ans-1" class="q-input" placeholder="Enter account ID...">
+                    </div>
+
+                    <div class="glass-panel p-10 rounded-[2.5rem] space-y-6 group">
+                        <div class="flex items-center gap-4 border-b border-white/5 pb-4">
+                            <span class="text-3xl">03</span>
+                            <h3 class="font-display font-black text-xl">When is this bill due?</h3>
+                        </div>
+                        <input type="text" id="ans-2" class="q-input" placeholder="MM-DD-YY">
+                    </div>
+
+                    <div class="glass-panel p-10 rounded-[2.5rem] space-y-6 group">
+                        <div class="flex items-center gap-4 border-b border-white/5 pb-4">
+                            <span class="text-3xl">04</span>
+                            <h3 class="font-display font-black text-xl">How much is the total due?</h3>
+                        </div>
+                        <input type="text" id="ans-3" class="q-input" placeholder="$0.00">
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center gap-8">
+                    <button onclick="checkAll()" class="check-btn flex items-center gap-4 group">
+                        <span>Check Analytical Data</span>
+                        <div class="w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center text-white transition-transform group-hover:rotate-[360deg] duration-700">
+                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+                        </div>
+                    </button>
+                    
+                    <button id="next-btn" onclick="goToNextSlide()" class="hidden opacity-0 group flex items-center gap-6 px-12 py-5 bg-violet-500 text-white font-black rounded-2xl shadow-2xl hover:scale-105 transition-all">
+                        <span>Initiate Bank Simulation</span>
+                        <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <audio id="sfx-correct" src="../sounds/correct-sound.mp3"></audio>
+    <audio id="sfx-wrong" src="../sounds/false-sound.mp3"></audio>
+
+    <script>
+        const answers = ["Cable TV", "54789-12378", "01-03-03", "$47.38"];
+
+        function checkAll() {
+            let allCorrect = true;
+            answers.forEach((correct, i) => {
+                const input = document.getElementById(`ans-${i}`);
+                const val = input.value.trim().toLowerCase();
+                const correctClean = correct.toLowerCase();
+
+                let isMatch = false;
+                if (val === correctClean) isMatch = true;
+                else if (correctClean.startsWith('$') && val === correctClean.substring(1)) isMatch = true;
+                else if (correctClean.includes(val) && val.length > 3) isMatch = true;
+
+                input.classList.remove('correct', 'wrong');
+                if (isMatch) {
+                    input.classList.add('correct');
+                    input.disabled = true;
+                } else {
+                    input.classList.add('wrong');
+                    allCorrect = false;
+                    const originalValue = input.value;
+                    input.value = `Correct: ${correct}`;
+                    setTimeout(() => {
+                        input.value = originalValue;
+                        input.classList.remove('wrong');
+                    }, 2500);
+                }
+            });
+
+            if (allCorrect) {
+                document.getElementById('sfx-correct').play();
+                const nextBtn = document.getElementById('next-btn');
+                nextBtn.classList.remove('hidden');
+                gsap.to(nextBtn, { opacity: 1, y: 0, duration: 0.8 });
+            } else {
+                document.getElementById('sfx-wrong').play();
+            }
+        }
+
+        function goToNextSlide() {
+            try {
+                if (window.parent && typeof window.parent.nextSlide === 'function') {
+                    window.parent.nextSlide();
+                    return;
+                }
+            } catch (e) {}
+            window.location.href = 'slide-8.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            gsap.to('.header-anim', { opacity: 1, y: 0, duration: 0.8, delay: 0.2 });
+            gsap.to('.content-anim', { opacity: 1, y: 0, duration: 0.8, stagger: 0.3, delay: 0.4 });
+        });
+
+        window.setTheme = (theme) => {
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+        };
+    </script>
+</body>
+
+</html>

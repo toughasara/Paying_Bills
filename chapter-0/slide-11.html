@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocabulary Quiz - Boston English Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Epilogue:wght@300;400;500;600;700;800;900&family=Cabinet+Grotesk:wght@400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Epilogue', 'sans-serif'],
+                        display: ['Cabinet Grotesk', 'sans-serif']
+                    },
+                    colors: {
+                        green: {
+                            500: '#00E5A0',
+                            600: '#00C48A',
+                        },
+                        violet: {
+                            500: '#7C3AED',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .glass-panel {
+            background: rgba(12, 30, 53, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .option-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .option-card:hover:not(:disabled) {
+            background: rgba(124, 58, 237, 0.1);
+            border-color: rgba(124, 58, 237, 0.4);
+            transform: translateY(-5px) scale(1.02);
+        }
+
+        .option-card.selected { border-color: #00E5A0 !important; background: rgba(0, 229, 160, 0.1) !important; color: #00E5A0; }
+        .option-card.correct { background: rgba(0, 229, 160, 0.2) !important; border-color: #00E5A0 !important; color: #00E5A0; }
+        .option-card.wrong { background: rgba(239, 68, 68, 0.2) !important; border-color: #ef4444 !important; color: #ef4444; }
+
+        .progress-indicator {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            gap: 4px;
+        }
+
+        .progress-segment {
+            flex: 1;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.6s;
+        }
+
+        .progress-segment.active { background: #00E5A0; box-shadow: 0 0 10px #00E5A0; }
+
+        .streak-counter {
+            background: linear-gradient(135deg, #00E5A0, #7C3AED);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 229, 160, 0.2); border-radius: 10px; }
+    </style>
+</head>
+
+<body class="h-full bg-[#050A14] font-sans text-slate-50 overflow-y-auto custom-scrollbar">
+    <div class="relative z-10 flex min-h-[100dvh] flex-col p-6 sm:p-10 max-w-5xl mx-auto">
+        
+        <header class="flex flex-col md:flex-row items-center justify-between mb-12 opacity-0 header-anim gap-8">
+            <div class="flex items-center gap-6">
+                <div class="w-16 h-16 rounded-3xl bg-gradient-to-tr from-green-500/20 to-violet-500/20 border border-white/10 flex items-center justify-center shadow-2xl">
+                    <span class="text-3xl">🧩</span>
+                </div>
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-[0.4em] text-green-500">System Assessment</span>
+                    <h1 class="font-display text-4xl font-black">Vocab <span class="italic text-slate-400">Scanner</span></h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4 glass-panel px-8 py-4 rounded-[2rem]">
+                <div class="flex flex-col items-center">
+                    <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">STREAK</span>
+                    <span class="font-display font-black text-2xl streak-counter" id="streak-val">0</span>
+                </div>
+                <div class="w-[1px] h-8 bg-white/10 mx-4"></div>
+                <div class="flex flex-col items-start">
+                    <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1">SCORE</span>
+                    <span class="font-display font-black text-2xl" id="score-val">0</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="progress-indicator w-full mb-16 opacity-0 header-anim" id="progress-bar">
+        </div>
+
+        <main class="flex-1 flex flex-col items-center justify-center opacity-0 content-anim pb-20">
+            <div class="glass-panel w-full p-8 sm:p-16 md:p-20 rounded-[3rem] sm:rounded-[4rem] relative overflow-hidden">
+
+                <div id="quiz-ui">
+                    <div class="flex items-center gap-4 mb-2">
+                        <span id="question-id" class="text-[10px] font-black uppercase tracking-[0.4em] text-violet-500">PROTOCOL_01</span>
+                        <div class="h-[1px] flex-1 bg-white/5"></div>
+                    </div>
+                    <h2 id="question-text" class="font-display text-2xl sm:text-3xl font-black mb-8 sm:mb-12 tracking-tight leading-tight"></h2>
+
+                    <div id="options-grid" class="flex flex-col gap-4 mb-12">
+                    </div>
+
+                    <div class="flex justify-center">
+                        <button id="action-btn" onclick="handleAction()" disabled class="group relative flex items-center gap-4 sm:gap-6 px-10 sm:px-16 py-5 sm:py-7 bg-white text-slate-900 font-black rounded-[2.5rem] shadow-2xl transition-all opacity-50 cursor-not-allowed">
+                            <span id="btn-text">Verify Selection</span>
+                            <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-green-500 flex items-center justify-center transition-all group-hover:scale-110">
+                                <svg class="w-5 h-5 sm:w-6 sm:h-6 fill-current" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="final-results" class="hidden text-center py-10 scale-95 opacity-0">
+                    <div class="text-6xl sm:text-8xl mb-10">🌟</div>
+                    <h2 class="font-display text-4xl sm:text-5xl font-black mb-6">System Verified</h2>
+                    <p class="text-slate-400 text-lg sm:text-xl mb-16 max-w-sm mx-auto leading-relaxed">Vocabulary retention levels are at peak efficiency. All units verified.</p>
+                    <button onclick="goToNextSlide()" class="group flex items-center gap-6 px-10 sm:px-16 py-6 sm:py-7 bg-green-500 text-slate-900 font-black rounded-[2.5rem] shadow-2xl hover:scale-110 transition-all mx-auto">
+                        <span>Continue to Next Lesson</span>
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-slate-900 text-white flex items-center justify-center transition-transform group-hover:translate-x-1">
+                            <svg class="w-5 h-5 sm:w-6 sm:h-6 fill-current" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <audio id="sfx-correct" src="../sounds/correct-sound.mp3"></audio>
+    <audio id="sfx-wrong" src="../sounds/false-sound.mp3"></audio>
+
+    <script>
+        const questions = [
+            {
+                q: "The amount of money you have in a bank is called",
+                options: ["balance", "bank statement", "bank transfer"],
+                correct: 0
+            },
+            {
+                q: "When you move money from one bank to another is",
+                options: ["bank statement", "withdraw", "transfer"],
+                correct: 2
+            },
+            {
+                q: "To take out money from your bank account is",
+                options: ["deposit", "transfer", "overdraw"],
+                correct: 2 
+            },
+            {
+                q: "A document to show how much money you have is a",
+                options: ["bank transfer", "bank statement", "withdraw"],
+                correct: 1
+            },
+            {
+                q: "Money going in and out of a bank account is called",
+                options: ["deposit", "withdraw", "transaction"],
+                correct: 2
+            }
+        ];
+
+        let currentQ = 0;
+        let score = 0;
+        let streak = 0;
+        let selectedIdx = -1;
+        let isChecked = false;
+
+        function initProgressBar() {
+            const bar = document.getElementById('progress-bar');
+            bar.innerHTML = questions.map((_, i) => `<div class="progress-segment" id="seg-${i}"></div>`).join('');
+        }
+
+        function renderQuestion() {
+            const data = questions[currentQ];
+            document.getElementById('question-id').textContent = `PROTOCOL_${(currentQ + 1).toString().padStart(2, '0')}`;
+            document.getElementById('question-text').textContent = data.q;
+            
+            const grid = document.getElementById('options-grid');
+            const letters = ['A', 'B', 'C'];
+            
+            grid.innerHTML = data.options.map((opt, i) => `
+                <button onclick="selectOption(${i})" class="option-card p-5 sm:p-6 rounded-[1.5rem] sm:rounded-[2rem] text-left flex items-center justify-between gap-4 group w-full">
+                    <span class="font-bold text-base sm:text-lg text-slate-300 group-hover:text-white capitalize flex-1 leading-tight">${opt}</span>
+                    <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center font-black transition-all group-hover:scale-110 flex-shrink-0 text-sm sm:text-base">${letters[i]}</div>
+                </button>
+            `).join('');
+
+            selectedIdx = -1;
+            isChecked = false;
+            document.getElementById('action-btn').disabled = true;
+            document.getElementById('action-btn').classList.add('opacity-50', 'cursor-not-allowed');
+            document.getElementById('btn-text').textContent = "Verify Selection";
+            document.getElementById(`seg-${currentQ}`).classList.add('active');
+
+            gsap.from('#question-text, .option-card', {
+                y: 20,
+                opacity: 1,
+                stagger: 0.1,
+                duration: 0.6,
+                ease: 'back.out'
+            });
+        }
+
+        function selectOption(idx) {
+            if (isChecked) return;
+            selectedIdx = idx;
+            document.querySelectorAll('.option-card').forEach((btn, i) => {
+                btn.classList.toggle('selected', i === idx);
+            });
+            const actionBtn = document.getElementById('action-btn');
+            actionBtn.disabled = false;
+            actionBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        function handleAction() {
+            if (!isChecked) checkAnswer();
+            else nextQuestion();
+        }
+
+        function checkAnswer() {
+            isChecked = true;
+            const data = questions[currentQ];
+            const btns = document.querySelectorAll('.option-card');
+            const actionBtn = document.getElementById('action-btn');
+            const btnText = document.getElementById('btn-text');
+
+            if (selectedIdx === data.correct) {
+                btns[selectedIdx].classList.add('correct');
+                document.getElementById('sfx-correct').play();
+                score += 20;
+                streak++;
+            } else {
+                btns[selectedIdx].classList.add('wrong');
+                btns[data.correct].classList.add('correct');
+                document.getElementById('sfx-wrong').play();
+                streak = 0;
+            }
+
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('streak-val').textContent = streak;
+            btnText.textContent = currentQ < questions.length - 1 ? "Next Protocol" : "Finalize Report";
+        }
+
+        function nextQuestion() {
+            if (currentQ < questions.length - 1) {
+                currentQ++;
+                renderQuestion();
+            } else {
+                showFinal();
+            }
+        }
+
+        function showFinal() {
+            gsap.to('#quiz-ui', { opacity: 0, y: -20, duration: 0.4, onComplete: () => {
+                document.getElementById('quiz-ui').classList.add('hidden');
+                document.getElementById('final-results').classList.remove('hidden');
+                gsap.to('#final-results', { opacity: 1, scale: 1, duration: 0.8, ease: 'back.out' });
+            }});
+        }
+
+        function goToNextSlide() {
+            try {
+                if (window.parent && typeof window.parent.nextSlide === 'function') {
+                    window.parent.nextSlide();
+                    return;
+                }
+            } catch (e) {}
+            window.location.href = 'slide-12.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initProgressBar();
+            renderQuestion();
+            gsap.to('.header-anim', { opacity: 1, y: 0, duration: 0.8, delay: 0.2 });
+            gsap.to('.content-anim', { opacity: 1, y: 0, duration: 0.8, delay: 0.4 });
+        });
+
+        window.setTheme = (theme) => {
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+        };
+    </script>
+</body>
+
+</html>

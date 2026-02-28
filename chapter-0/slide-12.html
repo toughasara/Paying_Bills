@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sentence Practice - Boston English Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Epilogue:wght@300;400;500;600;700;800;900&family=Cabinet+Grotesk:wght@400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Epilogue', 'sans-serif'],
+                        display: ['Cabinet Grotesk', 'sans-serif']
+                    },
+                    colors: {
+                        green: {
+                            500: '#00E5A0',
+                            600: '#00C48A',
+                        },
+                        violet: {
+                            500: '#7C3AED',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .glass-panel {
+            background: rgba(12, 30, 53, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .word-token {
+            padding: 0.75rem 1.5rem;
+            background: rgba(124, 58, 237, 0.1);
+            border: 1.5px solid rgba(124, 58, 237, 0.3);
+            border-radius: 1rem;
+            cursor: grab;
+            font-weight: 800;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            user-select: none;
+            font-size: 0.875rem;
+            text-transform: lowercase;
+        }
+
+        .word-token:hover:not(.used) {
+            transform: scale(1.05) rotate(1deg);
+            background: rgba(124, 58, 237, 0.2);
+            border-color: rgba(124, 58, 237, 0.5);
+        }
+
+        .word-token.used {
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        .blank-slot {
+            display: inline-block;
+            min-width: 100px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 0.75rem;
+            vertical-align: middle;
+            margin: 0 0.25rem;
+            transition: all 0.3s ease;
+            text-align: center;
+            line-height: 32px;
+            font-family: 'Cabinet Grotesk', sans-serif;
+            font-weight: 900;
+            color: #00E5A0;
+            cursor: pointer;
+        }
+
+        .blank-slot.drag-over {
+            background: rgba(0, 229, 160, 0.1);
+            border-color: #00E5A0;
+            transform: scale(1.1);
+        }
+
+        .blank-slot.filled {
+            border-style: solid;
+            background: rgba(0, 229, 160, 0.05);
+            border-color: rgba(0, 229, 160, 0.3);
+        }
+
+        .blank-slot.correct { border-color: #00E5A0 !important; background: rgba(0, 229, 160, 0.2) !important; }
+        .blank-slot.wrong { border-color: #ef4444 !important; background: rgba(239, 68, 68, 0.2) !important; color: #ef4444 !important; }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 229, 160, 0.2); border-radius: 10px; }
+    </style>
+</head>
+
+<body class="h-full bg-[#050A14] font-sans text-slate-50 overflow-y-auto custom-scrollbar">
+    <div class="relative z-10 flex min-h-[100dvh] flex-col p-6 sm:p-10 max-w-5xl mx-auto">
+        
+        <header class="text-center mb-12 opacity-0 header-anim">
+            <div class="inline-flex items-center gap-4 glass-panel px-6 py-2 rounded-full mb-4 border-green-500/20">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                <span class="text-[9px] font-black uppercase tracking-[0.3em] text-green-500">Syntax Laboratory</span>
+            </div>
+            <h1 class="font-display text-4xl sm:text-5xl font-black tracking-tight text-white mb-2">Fill-in with the <span class="text-violet-500 italic">right word:</span></h1>
+            <p class="text-slate-500 text-sm font-medium">Drag words to the blanks or click to assign.</p>
+        </header>
+
+        <main class="flex-1 flex flex-col gap-8 opacity-0 content-anim">
+            
+            <div class="glass-panel w-full p-8 sm:p-12 rounded-[3.5rem] relative">
+                <div id="sentence-stage" class="space-y-8">
+                </div>
+            </div>
+
+            <div class="glass-panel p-8 rounded-[2.5rem] border-violet-500/10">
+                <div class="flex flex-wrap justify-center gap-3" id="token-bank">
+                </div>
+            </div>
+        </main>
+
+        <footer class="mt-12 flex justify-center opacity-0 footer-anim pb-20">
+            <button id="final-btn" onclick="finalizeWorkbench()" disabled class="group relative flex items-center gap-6 px-16 py-6 bg-white text-slate-900 font-black rounded-[2.5rem] shadow-2xl transition-all opacity-50 cursor-not-allowed">
+                <span id="btn-text">Validate Module</span>
+                <div class="w-12 h-12 rounded-full bg-green-500 flex items-center justify-center transition-transform group-hover:rotate-12">
+                    <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+                </div>
+            </button>
+        </footer>
+    </div>
+
+    <audio id="sfx-correct" src="../sounds/correct-sound.mp3"></audio>
+    <audio id="sfx-wrong" src="../sounds/false-sound.mp3"></audio>
+
+    <script>
+        const words = ['active','computer system','cash','form','account','email','signature','deposit','ID card'];
+        
+        const content = [
+            { text: "The customer went to the bank to open a new [account].", answer: "account" },
+            { text: "The worker asked for his [ID card] to check who he was.", answer: "ID card" },
+            { text: "He filled out a [form] and gave a [signature].", answer: "form|signature" },
+            { text: "Then the worker asked how much he wanted to [deposit].", answer: "deposit" },
+            { text: "He gave $500 in [cash].", answer: "cash" },
+            { text: "The worker put everything into the [computer system].", answer: "computer system" },
+            { text: "He said the account would be [active] soon.", answer: "active" },
+            { text: "He also said the customer would get an [email] soon.", answer: "email" }
+        ];
+
+        let draggingWord = null;
+        let selectedSlots = {};
+
+        function init() {
+            const stage = document.getElementById('sentence-stage');
+            const bank = document.getElementById('token-bank');
+            
+            let slotId = 1;
+            content.forEach((s, idx) => {
+                const div = document.createElement('div');
+                div.className = 'sentence text-lg sm:text-xl font-bold text-slate-300 leading-relaxed';
+                
+                let html = `<span class="text-slate-600 font-display mr-4 text-xs italic">0${idx+1}</span>`;
+                const parts = s.text.split(/\[(.*?)\]/);
+                
+                parts.forEach((part, pIdx) => {
+                    if (pIdx % 2 === 0) {
+                        html += part;
+                    } else {
+                        const ans = s.answer.split('|')[Math.floor(pIdx/2)];
+                        html += `<div class="blank-slot" data-answer="${ans}" id="slot-${slotId}" onclick="handleSlotClick(this)">(${slotId}) __</div>`;
+                        slotId++;
+                    }
+                });
+                
+                div.innerHTML = html;
+                stage.appendChild(div);
+            });
+
+            words.sort(() => Math.random() - 0.5).forEach(word => {
+                const token = document.createElement('div');
+                token.className = 'word-token';
+                token.draggable = true;
+                token.textContent = word;
+                token.dataset.word = word;
+                token.ondragstart = (e) => { 
+                    draggingWord = word; 
+                    token.classList.add('opacity-50');
+                    e.dataTransfer.setData('text/plain', word);
+                };
+                token.ondragend = () => token.classList.remove('opacity-50');
+                token.onclick = () => handleTokenClick(word, token);
+                bank.appendChild(token);
+            });
+
+            document.querySelectorAll('.blank-slot').forEach(slot => {
+                slot.addEventListener('dragover', e => { e.preventDefault(); slot.classList.add('drag-over'); });
+                slot.addEventListener('dragleave', () => slot.classList.remove('drag-over'));
+                slot.addEventListener('drop', e => {
+                    e.preventDefault();
+                    slot.classList.remove('drag-over');
+                    const word = e.dataTransfer.getData('text/plain');
+                    assignWord(slot, word);
+                });
+            });
+        }
+
+        let pendingWord = null;
+        let pendingToken = null;
+
+        function handleTokenClick(word, token) {
+            if (pendingToken) pendingToken.classList.remove('ring-4', 'ring-violet-500');
+            pendingWord = word;
+            pendingToken = token;
+            token.classList.add('ring-4', 'ring-violet-500');
+        }
+
+        function handleSlotClick(slot) {
+            if (pendingWord) {
+                assignWord(slot, pendingWord);
+                pendingToken.classList.remove('ring-4', 'ring-violet-500');
+                pendingWord = null;
+                pendingToken = null;
+            } else if (slot.classList.contains('filled')) {
+                const word = slot.dataset.word;
+                document.querySelector(`.word-token[data-word="${word}"]`).classList.remove('used');
+                slot.classList.remove('filled');
+                slot.innerHTML = `(${slot.id.split('-')[1]}) __`;
+                delete selectedSlots[slot.id];
+                checkCompletion();
+            }
+        }
+
+        function assignWord(slot, word) {
+            if (slot.classList.contains('filled')) {
+                const oldWord = slot.dataset.word;
+                document.querySelector(`.word-token[data-word="${oldWord}"]`).classList.remove('used');
+            }
+            
+            slot.classList.add('filled');
+            slot.dataset.word = word;
+            slot.textContent = word;
+            document.querySelector(`.word-token[data-word="${word}"]`).classList.add('used');
+            selectedSlots[slot.id] = word;
+            checkCompletion();
+        }
+
+        function checkCompletion() {
+            const totalSlots = document.querySelectorAll('.blank-slot').length;
+            const filledSlots = Object.keys(selectedSlots).length;
+            const btn = document.getElementById('final-btn');
+            
+            if (filledSlots === totalSlots) {
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                btn.disabled = true;
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+            }
+        }
+
+        function finalizeWorkbench() {
+            let allCorrect = true;
+            document.querySelectorAll('.blank-slot').forEach(slot => {
+                const isCorrect = slot.dataset.word === slot.dataset.answer;
+                slot.classList.add(isCorrect ? 'correct' : 'wrong');
+                if (!isCorrect) allCorrect = false;
+            });
+
+            if (allCorrect) {
+                document.getElementById('sfx-correct').play();
+                document.getElementById('btn-text').textContent = "Lesson Complete";
+                document.getElementById('final-btn').onclick = () => alert('Lesson finished successfully!');
+            } else {
+                document.getElementById('sfx-wrong').play();
+                setTimeout(() => {
+                    document.querySelectorAll('.blank-slot').forEach(s => s.classList.remove('correct', 'wrong'));
+                }, 2000);
+            }
+        }
+
+        function goToNextSlide() {
+            try {
+                if (window.parent && typeof window.parent.nextSlide === 'function') {
+                    window.parent.nextSlide();
+                    return;
+                }
+            } catch (e) {}
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            init();
+            gsap.to('.header-anim', { opacity: 1, y: 0, duration: 0.8, delay: 0.2 });
+            gsap.to('.content-anim', { opacity: 1, y: 0, duration: 0.8, delay: 0.4 });
+            gsap.to('.footer-anim', { opacity: 1, y: 0, duration: 0.8, delay: 1 });
+        });
+    </script>
+</body>
+
+</html>

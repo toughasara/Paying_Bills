@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Lesson - Boston English Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Epilogue:wght@300;400;500;600;700;800;900&family=Cabinet+Grotesk:wght@400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Epilogue', 'sans-serif'],
+                        display: ['Cabinet Grotesk', 'sans-serif']
+                    },
+                    colors: {
+                        green: {
+                            500: '#00E5A0',
+                            600: '#00C48A',
+                        },
+                        violet: {
+                            500: '#7C3AED',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .glass-panel {
+            background: rgba(12, 30, 53, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .video-wrapper {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 2.5rem;
+            background: #000;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .video-wrapper iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 229, 160, 0.2); border-radius: 10px; }
+
+        .line-card {
+            transition: all 0.3s;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 1.5rem;
+        }
+        
+        .line-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(0, 229, 160, 0.2);
+            transform: translateX(5px);
+        }
+
+        .play-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .play-btn:hover {
+            background: #00E5A0;
+            color: #050A14;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+
+<body class="h-full bg-[#050A14] font-sans text-slate-50 overflow-y-auto custom-scrollbar">
+    <div class="relative z-10 flex min-h-[100dvh] flex-col p-6 sm:p-10">
+        <header class="flex flex-col lg:flex-row items-center justify-between mb-12 opacity-0 header-anim gap-8">
+            <div class="flex items-center gap-6">
+                <div class="w-16 h-16 rounded-[1.5rem] bg-gradient-to-tr from-green-500 to-violet-500 flex items-center justify-center shadow-2xl relative">
+                    <span class="text-3xl relative z-10">🎬</span>
+                    <div class="absolute -inset-2 bg-green-500/20 blur-xl rounded-full"></div>
+                </div>
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-[0.4em] text-green-500 mb-1 block">Visual Lab Unit 04</span>
+                    <h1 class="font-display text-4xl font-black tracking-tight leading-none">Cinema <span class="italic text-slate-400">Immersion</span></h1>
+                </div>
+            </div>
+
+            <div class="px-6 py-3 rounded-full bg-white/5 border border-white/10 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                Unit 05 — Video Discussion
+            </div>
+        </header>
+
+        <main class="grid lg:grid-cols-12 gap-12 items-start max-w-7xl mx-auto w-full">
+            <div class="lg:col-span-12 xl:col-span-7 flex flex-col gap-10 opacity-0 content-anim">
+                <div class="video-wrapper">
+                    <iframe id="vid-frame" src="https://www.youtube-nocookie.com/embed/43KdrjUaqMk?rel=0&playsinline=1&modestbranding=1" title="Paying a Bill at the Bank" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                </div>
+                
+                <div class="glass-panel p-8 rounded-[2.5rem] flex items-center gap-6">
+                    <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-2xl shadow-inner text-green-500">🎧</div>
+                    <div>
+                        <h4 class="font-display font-black text-lg">Active Listening</h4>
+                        <p class="text-xs text-slate-500">Click speaker icons to hear individual lines.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-12 xl:col-span-5 opacity-0 content-anim" style="transition-delay: 200ms">
+                <div class="glass-panel rounded-[3rem] p-8 h-[650px] flex flex-col">
+                    <div class="mb-8 flex items-center justify-between border-b border-white/5 pb-4">
+                        <span class="text-[10px] font-black uppercase tracking-widest text-violet-500">Live Transcription</span>
+                        <div class="flex gap-1">
+                            <div class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></div>
+                            <div class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" style="animation-delay: 0.2s"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-4">
+                        <div class="line-card p-5 group flex items-start gap-4">
+                            <button onclick="speak('Bank Teller: Hello. How can I help you today?', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-violet-400 block mb-1">Bank Teller:</b>
+                                <p class="text-slate-200 font-medium leading-relaxed">Hello. How can I help you today?</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 group flex items-start gap-4">
+                            <button onclick="speak('Customer: Hi. I need to pay my electric bill.', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-green-400 block mb-1">Customer:</b>
+                                <p class="text-slate-200 font-medium leading-relaxed">Hi. I need to pay my electric bill.</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 group flex items-start gap-4">
+                            <button onclick="speak('Bank Teller: Sure. Do you have your bill with you?', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-violet-400 block mb-1">Bank Teller:</b>
+                                <p class="text-slate-200 font-medium leading-relaxed">Sure. Do you have your bill with you?</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 group flex items-start gap-4">
+                            <button onclick="speak('Customer: Yes. Here it is.', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-green-400 block mb-1">Customer:</b>
+                                <p class="text-slate-200 font-medium leading-relaxed">Yes. Here it is.</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 group flex items-start gap-4">
+                            <button onclick="speak('Bank Teller: Thank you. Your total is $45.60. Will you pay by cash or card?', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-violet-400 block mb-1">Bank Teller:</b>
+                                <p class="text-slate-200 font-medium leading-relaxed">Thank you. Your total is $45.60. Will you pay by cash or card?</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 group flex items-start gap-4">
+                            <button onclick="speak('Customer: I’ll pay by card, please.', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-green-400 block mb-1">Customer:</b>
+                                <p class="text-slate-200 font-medium leading-relaxed">I’ll pay by card, please.</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 group flex items-start gap-4">
+                            <button onclick="speak('Bank Teller: OK. Please insert your card here. All done! Here is your receipt.', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-violet-400 block mb-1">Bank Teller:</b>
+                                <div class="space-y-2">
+                                    <p class="text-slate-200 font-medium leading-relaxed">OK. Please insert your card here.</p>
+                                    <p class="text-slate-500 font-bold opacity-30">…</p>
+                                    <p class="text-slate-200 font-medium leading-relaxed">All done! Here is your receipt.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 group flex items-start gap-4">
+                            <button onclick="speak('Customer: Great, thank you!', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-green-400 block mb-1">Customer:</b>
+                                <p class="text-slate-200 font-medium leading-relaxed">Great, thank you!</p>
+                            </div>
+                        </div>
+
+                        <div class="line-card p-5 group flex items-start gap-4">
+                            <button onclick="speak('Bank Teller: You’re welcome. Have a nice day!', this)" class="play-btn">🔊</button>
+                            <div>
+                                <b class="text-[10px] uppercase tracking-widest text-violet-400 block mb-1">Bank Teller:</b>
+                                <p class="text-slate-200 font-medium leading-relaxed">You’re welcome. Have a nice day!</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <div class="mt-20 flex justify-center opacity-0 footer-anim">
+            <button onclick="goToNextSlide()" class="group relative flex items-center gap-10 px-20 py-8 bg-white text-slate-900 font-black rounded-[3rem] shadow-2xl hover:scale-105 active:scale-95 transition-all">
+                <div class="flex flex-col items-start gap-1">
+                    <span class="text-2xl tracking-tighter uppercase leading-none">Initiate Quiz</span>
+                    <span class="text-[9px] font-extrabold text-slate-400 uppercase tracking-[0.2em]">Verification Required</span>
+                </div>
+                <div class="w-14 h-14 rounded-full bg-green-500 flex items-center justify-center transition-transform group-hover:rotate-12 shadow-xl">
+                    <svg class="w-8 h-8 fill-current" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentUtterance = null;
+
+        function speak(text, btn) {
+            const dialogueText = text.includes(':') ? text.split(':')[1].trim() : text;
+            
+            window.speechSynthesis.cancel();
+            
+            const utter = new SpeechSynthesisUtterance(dialogueText);
+            utter.lang = 'en-US';
+            utter.rate = 0.85;
+            
+            utter.onstart = () => {
+                btn.classList.add('bg-green-500', 'text-slate-900', 'scale-110');
+            };
+            
+            utter.onend = () => {
+                btn.classList.remove('bg-green-500', 'text-slate-900', 'scale-110');
+                if (currentUtterance === utter) currentUtterance = null;
+            };
+
+            utter.onerror = () => {
+                btn.classList.remove('bg-green-500', 'text-slate-900', 'scale-110');
+                currentUtterance = null;
+            };
+
+            currentUtterance = utter;
+            window.speechSynthesis.speak(utter);
+        }
+
+        function goToNextSlide() {
+            try {
+                if (window.parent && typeof window.parent.nextSlide === 'function') {
+                    window.parent.nextSlide();
+                    return;
+                }
+            } catch (e) {}
+            window.location.href = 'slide-6b.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            gsap.to('.header-anim', { opacity: 1, y: 0, duration: 0.8, delay: 0.2 });
+            gsap.to('.content-anim', { opacity: 1, y: 0, duration: 0.8, stagger: 0.3, delay: 0.4 });
+            gsap.to('.footer-anim', { opacity: 1, y: 0, duration: 0.8, delay: 1 });
+        });
+
+        window.setTheme = (theme) => {
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+        };
+    </script>
+</body>
+
+</html>

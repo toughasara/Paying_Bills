@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listen & Answer - Boston English Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Epilogue:wght@300;400;500;600;700;800;900&family=Cabinet+Grotesk:wght@400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Epilogue', 'sans-serif'],
+                        display: ['Cabinet Grotesk', 'sans-serif']
+                    },
+                    colors: {
+                        green: {
+                            500: '#00E5A0',
+                            600: '#00C48A',
+                        },
+                        violet: {
+                            500: '#7C3AED',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .glass-panel {
+            background: rgba(12, 30, 53, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .chat-line {
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .avatar-glow {
+            box-shadow: 0 0 30px rgba(0, 229, 160, 0.2);
+        }
+
+        .btn-decision {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .btn-decision:hover:not(:disabled) {
+            transform: scale(1.05) translateY(-5px);
+        }
+
+        .text-glow-green { text-shadow: 0 0 20px rgba(0, 229, 160, 0.4); }
+
+        .progress-indicator {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00E5A0, #7C3AED);
+            transition: width 0.6s ease;
+        }
+
+        .word-highlight {
+            color: #00E5A0;
+            font-weight: 800;
+            display: inline-block;
+            transition: transform 0.2s;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 229, 160, 0.2); border-radius: 10px; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float { animation: float 4s ease-in-out infinite; }
+    </style>
+</head>
+
+<body class="h-full overflow-hidden bg-[#050A14] font-sans text-slate-50">
+    <div class="pointer-events-none fixed inset-0 z-0">
+        <div class="absolute top-[10%] left-[10%] h-96 w-96 rounded-full bg-green-500/5 blur-[120px] animate-pulse"></div>
+        <div class="absolute bottom-[10%] right-[10%] h-96 w-96 rounded-full bg-violet-500/5 blur-[120px] animate-pulse" style="animation-delay: 2s"></div>
+    </div>
+
+    <div class="relative z-10 flex min-h-[100dvh] flex-col p-6 sm:p-10">
+        <header class="flex items-center justify-between mb-8 opacity-0 header-anim">
+            <div class="flex items-center gap-6">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-green-500 to-violet-500 flex items-center justify-center shadow-lg">
+                    <span class="text-xl">🎧</span>
+                </div>
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-[0.3em] text-green-500">Listening Challenge</span>
+                    <h1 class="font-display text-2xl font-black">Interactive <span class="text-glow-green">Audio Lab</span></h1>
+                </div>
+            </div>
+
+            <div class="hidden md:flex flex-col items-end gap-2 w-48">
+                <div class="flex justify-between w-full text-[10px] font-black tracking-widest text-slate-500">
+                    <span>PROGRESS</span>
+                    <span id="pct-text">25%</span>
+                </div>
+                <div class="progress-indicator w-full">
+                    <div class="progress-fill" id="progress-fill" style="width: 25%"></div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 grid lg:grid-cols-4 gap-8">
+            <div class="lg:col-span-1 flex flex-col gap-6 opacity-0 content-anim">
+                <div class="glass-panel p-6 rounded-[2.5rem] flex flex-col items-center gap-6 group hover:border-green-500/30 transition-all">
+                    <div class="relative">
+                        <div class="absolute -inset-4 rounded-full bg-green-500/10 blur-xl group-hover:bg-green-500/20 transition-all opacity-0 group-hover:opacity-100"></div>
+                        <img id="avatar-a" src="https://api.dicebear.com/7.x/notionists/svg?seed=Emma" class="w-24 h-24 rounded-full border-2 border-white/10 relative z-10 transition-transform group-hover:scale-110">
+                    </div>
+                    <div class="text-center">
+                        <h4 class="font-display font-black text-xl mb-1" id="name-a">Emma</h4>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-violet-500">Student A</span>
+                    </div>
+                </div>
+
+                <div class="glass-panel p-6 rounded-[2.5rem] flex flex-col items-center gap-6 group hover:border-violet-500/30 transition-all">
+                    <div class="relative">
+                        <div class="absolute -inset-4 rounded-full bg-violet-500/10 blur-xl group-hover:bg-violet-500/20 transition-all opacity-0 group-hover:opacity-100"></div>
+                        <img id="avatar-b" src="https://api.dicebear.com/7.x/notionists/svg?seed=Tom" class="w-24 h-24 rounded-full border-2 border-white/10 relative z-10 transition-transform group-hover:scale-110">
+                    </div>
+                    <div class="text-center">
+                        <h4 class="font-display font-black text-xl mb-1" id="name-b">Tom</h4>
+                        <span class="text-[10px] font-black uppercase tracking-widest text-green-500">Student B</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 flex flex-col opacity-0 content-anim" style="transition-delay: 200ms">
+                <div class="glass-panel flex-1 rounded-[3rem] p-8 overflow-hidden flex flex-col">
+                    <div class="flex items-center justify-between mb-8 border-b border-white/5 pb-4">
+                        <h3 class="font-display font-bold text-lg flex items-center gap-3">
+                            <span class="w-2 h-2 rounded-full bg-green-500"></span>
+                            Live Transcription
+                        </h3>
+                        <div class="flex gap-2">
+                            <div class="w-1.5 h-1.5 rounded-full bg-white/20 animate-pulse"></div>
+                            <div class="w-1.5 h-1.5 rounded-full bg-white/20 animate-pulse" style="animation-delay: 0.2s"></div>
+                            <div class="w-1.5 h-1.5 rounded-full bg-white/20 animate-pulse" style="animation-delay: 0.4s"></div>
+                        </div>
+                    </div>
+
+                    <div id="dialogue-stream" class="flex-1 overflow-y-auto pr-4 custom-scrollbar space-y-6">
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-1 flex flex-col gap-6 opacity-0 content-anim" style="transition-delay: 400ms">
+                <div class="glass-panel p-8 rounded-[2.5rem] flex flex-col justify-center h-full relative overflow-hidden group">
+                    <div class="absolute -bottom-10 -right-10 text-[120px] opacity-[0.03] rotate-12 pointer-events-none group-hover:opacity-[0.05] transition-all">❓</div>
+
+                    <div id="quiz-ui">
+                        <span class="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 mb-6 block">Question of the Round</span>
+                        <p class="font-display text-xl font-bold leading-tight mb-10 text-slate-200" id="question-text">
+                            Analyze the conversation carefully before deciding...
+                        </p>
+
+                        <div class="space-y-4">
+                            <button onclick="handleAnswer(true)" class="btn-decision w-full flex items-center justify-between p-5 rounded-3xl bg-green-500/10 border border-green-500/20 hover:bg-green-500 hover:text-slate-900 group/btn">
+                                <span class="font-black uppercase tracking-tighter">YES, IT'S TRUE</span>
+                                <span class="text-xl transition-transform group-hover/btn:scale-125">🎯</span>
+                            </button>
+
+                            <button onclick="handleAnswer(false)" class="btn-decision w-full flex items-center justify-between p-5 rounded-3xl bg-red-500/10 border border-red-500/20 hover:bg-red-500 hover:text-white group/btn">
+                                <span class="font-black uppercase tracking-tighter">NO, IT'S FALSE</span>
+                                <span class="text-xl transition-transform group-hover/btn:scale-125">✋</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="feedback-ui" class="hidden text-center scale-95 opacity-0">
+                        <div id="feedback-icon" class="text-6xl mb-6 animate-bounce">✨</div>
+                        <h3 id="feedback-title" class="font-display text-2xl font-black mb-3 text-green-500">Perfect!</h3>
+                        <p id="feedback-msg" class="text-sm text-slate-400 leading-relaxed mb-10">You have a great ear for detail. Keep this momentum going!</p>
+                        <button onclick="nextSequence()" class="w-full py-5 bg-white text-slate-900 font-black rounded-3xl shadow-xl hover:scale-105 active:scale-95 transition-all">
+                            Continue Training
+                        </button>
+                    </div>
+
+                    <div id="final-ui" class="hidden text-center">
+                        <div class="text-7xl mb-6">👑</div>
+                        <h3 class="font-display text-2xl font-black mb-4">Mastery Achieved</h3>
+                        <p class="text-sm text-slate-400 mb-10">You've successfully completed the listening lab session.</p>
+                        <button onclick="finishSection()" class="w-full py-5 bg-green-500 text-slate-900 font-black rounded-3xl shadow-xl hover:scale-105 transition-all">
+                            Next Module
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast" class="fixed bottom-12 left-1/2 -translate-x-1/2 translate-y-20 opacity-0 pointer-events-none transition-all duration-500 z-[100]">
+        <div class="px-8 py-4 rounded-full glass-panel border-green-500/40 text-green-400 font-black text-sm uppercase tracking-widest shadow-2xl">
+            ✨ Excellent Work
+        </div>
+    </div>
+
+    <script>
+        const conversations = [
+            {
+                names: { A: 'Emma', B: 'Tom' },
+                lines: [
+                    { role: 'A', text: "I love my new apartment! I already have a stove and a refrigerator." },
+                    { role: 'B', text: "Nice! Are you going to buy anything else?" },
+                    { role: 'A', text: "Oh yes — I still need a lot of things! A sofa, curtains, lamps…" },
+                ],
+                question: "She doesn't plan to buy anything else for the apartment.",
+                answer: false
+            },
+            {
+                names: { A: 'Lisa', B: 'Jake' },
+                lines: [
+                    { role: 'A', text: "Did you get a bed for your new room?" },
+                    { role: 'B', text: "Not yet. I just put my mattress on the floor for now. But I have a great TV!" },
+                ],
+                question: "He has a new bed.",
+                answer: false
+            },
+            {
+                names: { A: 'Anna', B: 'Ben' },
+                lines: [
+                    { role: 'A', text: "Is your living room finished?" },
+                    { role: 'B', text: "Almost. There's no sofa yet, but I'm definitely going to buy one next week." },
+                ],
+                question: "She wants to buy some more furniture.",
+                answer: true
+            },
+            {
+                names: { A: 'Zoe', B: 'Max' },
+                lines: [
+                    { role: 'A', text: "Does your new apartment have a bathtub?" },
+                    { role: 'B', text: "No, it's a really small bathroom — only a shower. If I want a bath I'll have to go to my friend's place!" },
+                ],
+                question: "She'll probably take a bath at her friend's place.",
+                answer: true
+            }
+        ];
+
+        let currentIdx = 0;
+        let isAnswered = false;
+
+        function renderSequence() {
+            const data = conversations[currentIdx];
+            const stream = document.getElementById('dialogue-stream');
+            const questionTxt = document.getElementById('question-text');
+            
+            document.getElementById('name-a').textContent = data.names.A;
+            document.getElementById('name-b').textContent = data.names.B;
+            document.getElementById('avatar-a').src = `https://api.dicebear.com/7.x/notionists/svg?seed=${data.names.A}`;
+            document.getElementById('avatar-b').src = `https://api.dicebear.com/7.x/notionists/svg?seed=${data.names.B}`;
+
+            isAnswered = false;
+            stream.innerHTML = '';
+            document.getElementById('quiz-ui').classList.remove('hidden');
+            document.getElementById('feedback-ui').classList.add('hidden');
+            gsap.set('#quiz-ui', { opacity: 1, y: 0 });
+            gsap.set('#feedback-ui', { opacity: 0, scale: 0.95 });
+
+            questionTxt.textContent = data.question;
+
+            data.lines.forEach((line, i) => {
+                const lineDiv = document.createElement('div');
+                lineDiv.className = `flex flex-col ${line.role === 'A' ? 'items-start' : 'items-end'} opacity-0 translate-y-6 chat-line mb-8`;
+                lineDiv.innerHTML = `
+                    <div class="flex items-center gap-2 mb-2 ${line.role === 'A' ? '' : 'flex-row-reverse'}">
+                        <span class="text-[9px] font-black uppercase text-slate-500 tracking-widest">${data.names[line.role]}</span>
+                        <button onclick="speakText('${line.text.replace(/'/g, "\\'")}', this)" class="w-6 h-6 rounded-full border border-white/10 flex items-center justify-center text-[10px] hover:bg-white/10 transition-all">🔊</button>
+                    </div>
+                    <div class="max-w-[85%] p-5 rounded-3xl ${line.role === 'A' ? 'bg-violet-500/10 border-violet-500/20 rounded-tl-none' : 'bg-green-500/10 border-green-500/20 rounded-tr-none'} border text-sm leading-relaxed shadow-lg">
+                        ${line.text}
+                    </div>
+                `;
+                stream.appendChild(lineDiv);
+            });
+
+            gsap.to('.chat-line', {
+                opacity: 1,
+                y: 0,
+                stagger: 0.3,
+                duration: 0.8,
+                ease: 'power3.out',
+                onComplete: () => {
+                }
+            });
+
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const pct = ((currentIdx + 1) / conversations.length) * 100;
+            document.getElementById('progress-fill').style.width = pct + '%';
+            document.getElementById('pct-text').textContent = Math.round(pct) + '%';
+        }
+
+        function handleAnswer(choice) {
+            if (isAnswered) return;
+            const correct = choice === conversations[currentIdx].answer;
+            isAnswered = true;
+
+            const quizUi = document.getElementById('quiz-ui');
+            const feedbackUi = document.getElementById('feedback-ui');
+            const fTitle = document.getElementById('feedback-title');
+            const fIcon = document.getElementById('feedback-icon');
+            const fMsg = document.getElementById('feedback-msg');
+
+            gsap.to(quizUi, { opacity: 0, y: -20, duration: 0.4, onComplete: () => {
+                quizUi.classList.add('hidden');
+                feedbackUi.classList.remove('hidden');
+                
+                if (correct) {
+                    fTitle.textContent = "Perfect Match!";
+                    fIcon.textContent = "✨";
+                    fTitle.className = "font-display text-2xl font-black mb-3 text-green-500";
+                    fMsg.textContent = "Your audio analysis is spot on. You understood the context perfectly!";
+                    showToast("Positive Feedback Recieved!", "border-green-500/40 text-green-500");
+                } else {
+                    fTitle.textContent = "Not Quite...";
+                    fIcon.textContent = "🤔";
+                    fTitle.className = "font-display text-2xl font-black mb-3 text-red-500";
+                    fMsg.textContent = `The context suggests this statement is ${conversations[currentIdx].answer ? 'True' : 'False'}. Try listening one more time!`;
+                    showToast("Knowledge Gap Detected", "border-red-500/40 text-red-500");
+                }
+
+                gsap.to(feedbackUi, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out' });
+            }});
+        }
+
+        function nextSequence() {
+            if (currentIdx < conversations.length - 1) {
+                currentIdx++;
+                gsap.to('.content-anim', { opacity: 0, y: 10, duration: 0.4, onComplete: () => {
+                    renderSequence();
+                    gsap.to('.content-anim', { opacity: 1, y: 0, duration: 0.6 });
+                }});
+            } else {
+                showFinalResults();
+            }
+        }
+
+        function showFinalResults() {
+            document.getElementById('feedback-ui').classList.add('hidden');
+            document.getElementById('final-ui').classList.remove('hidden');
+             gsap.from('#final-ui > *', { opacity: 0, y: 20, stagger: 0.1, duration: 0.8 });
+        }
+
+        function showToast(msg, colors) {
+            const toast = document.getElementById('toast');
+            toast.querySelector('div').textContent = msg;
+            toast.querySelector('div').className = `px-8 py-4 rounded-full glass-panel border ${colors} font-black text-sm uppercase tracking-widest shadow-2xl`;
+            gsap.to(toast, { opacity: 1, y: 0, duration: 0.5, ease: 'back.out' });
+            setTimeout(() => {
+                gsap.to(toast, { opacity: 0, y: 20, duration: 0.5 });
+            }, 3000);
+        }
+
+        let synth = window.speechSynthesis;
+        function speakText(text, btn) {
+            synth.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.rate = 0.85;
+            utter.lang = 'en-US';
+            
+            utter.onstart = () => btn.classList.add('bg-white/20', 'scale-110');
+            utter.onend = () => btn.classList.remove('bg-white/20', 'scale-110');
+            
+            synth.speak(utter);
+        }
+
+        function finishSection() {
+            try {
+                if (window.parent && typeof window.parent.nextSlide === 'function') {
+                    window.parent.nextSlide();
+                    return;
+                }
+            } catch (e) {}
+            window.location.href = 'slide-3.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            gsap.to('.header-anim', { opacity: 1, y: 0, duration: 0.8, delay: 0.2 });
+            gsap.to('.content-anim', { opacity: 1, y: 0, duration: 1, stagger: 0.2, delay: 0.4 });
+            renderSequence();
+        });
+
+        window.setTheme = (theme) => {
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+        };
+    </script>
+</body>
+
+</html>

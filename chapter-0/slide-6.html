@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Quiz - Boston English Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Epilogue:wght@300;400;500;600;700;800;900&family=Cabinet+Grotesk:wght@400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Epilogue', 'sans-serif'],
+                        display: ['Cabinet Grotesk', 'sans-serif']
+                    },
+                    colors: {
+                        green: {
+                            500: '#00E5A0',
+                            600: '#00C48A',
+                        },
+                        violet: {
+                            500: '#7C3AED',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .glass-panel {
+            background: rgba(12, 30, 53, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(124, 58, 237, 0.1);
+            border-color: rgba(124, 58, 237, 0.3);
+            transform: scale(1.02) translateX(10px);
+        }
+
+        .option-btn.selected {
+            background: rgba(0, 229, 160, 0.1) !important;
+            border-color: #00E5A0 !important;
+        }
+
+        .option-btn.correct {
+            border-color: #00E5A0 !important;
+            background: rgba(0, 229, 160, 0.2) !important;
+            color: #00E5A0;
+        }
+
+        .option-btn.wrong {
+            border-color: #ef4444 !important;
+            background: rgba(239, 68, 68, 0.2) !important;
+            color: #ef4444;
+        }
+
+        .progress-indicator {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            overflow: hidden;
+            display: flex;
+            gap: 4px;
+        }
+
+        .progress-segment {
+            flex: 1;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.6s;
+        }
+
+        .progress-segment.active { background: #00E5A0; box-shadow: 0 0 10px #00E5A0; }
+
+        .pulse-icon {
+            animation: pulse-glow 2s infinite;
+        }
+
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 0 0 0 rgba(0, 229, 160, 0.4); }
+            70% { box-shadow: 0 0 0 20px rgba(0, 229, 160, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 229, 160, 0); }
+        }
+    </style>
+</head>
+
+<body class="h-full bg-[#050A14] font-sans text-slate-50 overflow-hidden">
+    <div class="relative z-10 flex min-h-[100dvh] flex-col p-6 sm:p-10">
+        <header class="flex items-center justify-between mb-16 opacity-0 header-anim">
+            <div class="flex items-center gap-6">
+                <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-2xl shadow-2xl">⚡</div>
+                <div>
+                    <span class="text-[10px] font-black uppercase tracking-[0.4em] text-green-500 block mb-1">Knowledge Check 01</span>
+                    <h1 class="font-display text-3xl font-black">Video <span class="italic text-slate-400">Analysis</span></h1>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <div class="text-right">
+                    <span class="text-[9px] font-black text-slate-500 uppercase tracking-widest block">Accuracy</span>
+                    <span id="score-text" class="font-display font-black text-green-500 text-xl tracking-tighter">0.0%</span>
+                </div>
+                <div class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center font-black text-xs" id="counter">1/3</div>
+            </div>
+        </header>
+
+        <main class="flex-1 flex flex-col items-center justify-center max-w-4xl mx-auto w-full">
+            <div class="w-full mb-12 opacity-0 content-anim">
+                <div class="progress-indicator mb-12" id="progress-bar">
+                </div>
+
+                <div id="quiz-container" class="space-y-12">
+                    <div class="text-center">
+                        <h2 id="question-text" class="font-display text-3xl sm:text-5xl font-black leading-tight text-white tracking-tight"></h2>
+                    </div>
+
+                    <div id="options-grid" class="grid grid-cols-1 gap-4 max-w-2xl mx-auto">
+                    </div>
+                </div>
+
+                <div id="feedback-ui" class="hidden text-center scale-95 opacity-0">
+                    <div class="w-24 h-24 rounded-full bg-green-500 flex items-center justify-center text-4xl mx-auto mb-8 shadow-2xl pulse-icon">✓</div>
+                    <h3 class="font-display text-4xl font-black mb-4">Transmission Successful</h3>
+                    <p class="text-slate-500 font-medium mb-12">All analytical data points have been collected and verified. Proceed to document scanning.</p>
+
+                    <button onclick="finishQuiz()" class="group relative flex items-center gap-8 px-16 py-6 bg-white text-slate-900 font-black rounded-[2rem] shadow-2xl hover:scale-105 transition-all">
+                        <span>Advance to Reading Lab</span>
+                        <div class="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center group-hover:rotate-12">
+                            <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <footer class="mt-auto flex justify-between items-center opacity-0 footer-anim">
+            <div class="text-[10px] font-black uppercase tracking-[0.3em] text-slate-600">Boston English Center — Proprietary Interface</div>
+            <button id="next-btn" onclick="handleNext()" disabled class="px-10 py-4 bg-white/5 border border-white/10 rounded-2xl text-[10px] font-black uppercase tracking-widest text-slate-500 hover:bg-white/10 transition-all opacity-50 cursor-not-allowed">Next Protocol</button>
+        </footer>
+    </div>
+
+    <audio id="sfx-correct" src="../sounds/correct-sound.mp3"></audio>
+    <audio id="sfx-wrong" src="../sounds/false-sound.mp3"></audio>
+
+    <script>
+        const questions = [
+            {
+                q: "Why does the customer go to the bank?",
+                options: ["To open a new account", "To pay the electric bill", "To buy a new card", "To send a letter"],
+                correct: 1
+            },
+            {
+                q: "What does the teller ask the customer to show?",
+                options: ["A passport", "The bill", "A photo", "A phone"],
+                correct: 1
+            },
+            {
+                q: "How much is the bill?",
+                options: ["45.60 dollars", "15 dollars", "100 dollars", "5.60 dollars"],
+                correct: 0
+            },
+            {
+                q: "How does the customer pay?",
+                options: ["By cash", "By check", "By card", "Online"],
+                correct: 2
+            },
+            {
+                q: "What does the teller give at the end?",
+                options: ["A new account", "A receipt", "A bill", "A credit card"],
+                correct: 1
+            }
+        ];
+
+        let currentIdx = 0;
+        let selectedIdx = -1;
+        let isCorrected = false;
+        let score = 0;
+
+        function init() {
+            const bar = document.getElementById('progress-bar');
+            bar.innerHTML = questions.map((_, i) => `<div class="progress-segment" id="seg-${i}"></div>`).join('');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const data = questions[currentIdx];
+            const qText = document.getElementById('question-text');
+            const grid = document.getElementById('options-grid');
+            const counter = document.getElementById('counter');
+            
+            qText.textContent = data.q;
+            counter.textContent = `${currentIdx + 1}/${questions.length}`;
+            
+            const letters = ['A', 'B', 'C', 'D'];
+            grid.innerHTML = data.options.map((opt, i) => `
+                <button onclick="selectOption(${i})" class="option-btn w-full p-8 rounded-[2rem] flex items-center justify-between text-left group">
+                    <span class="font-bold text-slate-300 group-hover:text-white transition-colors">${opt}</span>
+                    <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center font-black group-hover:bg-violet-500/20 transition-all">${letters[i]}</div>
+                </button>
+            `).join('');
+
+            selectedIdx = -1;
+            isCorrected = false;
+            document.getElementById('next-btn').disabled = true;
+            document.getElementById('next-btn').classList.add('opacity-50', 'cursor-not-allowed');
+            document.getElementById(`seg-${currentIdx}`).classList.add('active');
+
+            gsap.from('#quiz-container > *', { opacity: 0, scale: 0.95, y: 10, duration: 0.6, stagger: 0.2 });
+        }
+
+        function selectOption(idx) {
+            if (isCorrected) return;
+            selectedIdx = idx;
+            document.querySelectorAll('.option-btn').forEach((btn, i) => {
+                btn.classList.toggle('selected', i === idx);
+            });
+            const btn = document.getElementById('next-btn');
+            btn.disabled = false;
+            btn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        function handleNext() {
+            if (!isCorrected) checkAnswer();
+            else nextSlide();
+        }
+
+        function checkAnswer() {
+            isCorrected = true;
+            const correctIdx = questions[currentIdx].correct;
+            const btns = document.querySelectorAll('.option-btn');
+            
+            if (selectedIdx === correctIdx) {
+                btns[selectedIdx].classList.add('correct');
+                document.getElementById('sfx-correct').play();
+                score++;
+            } else {
+                btns[selectedIdx].classList.add('wrong');
+                btns[correctIdx].classList.add('correct');
+                document.getElementById('sfx-wrong').play();
+            }
+
+            const accuracy = (score / (currentIdx + 1)) * 100;
+            document.getElementById('score-text').textContent = accuracy.toFixed(1) + '%';
+            
+            const btn = document.getElementById('next-btn');
+            btn.textContent = currentIdx === questions.length - 1 ? "Finalize" : "Proceed";
+        }
+
+        function nextSlide() {
+            if (currentIdx < questions.length - 1) {
+                currentIdx++;
+                renderQuestion();
+                document.getElementById('next-btn').textContent = "Next Protocol";
+            } else {
+                showFinal();
+            }
+        }
+
+        function showFinal() {
+            gsap.to('#quiz-container', { opacity: 0, y: -20, duration: 0.5, onComplete: () => {
+                document.getElementById('quiz-container').classList.add('hidden');
+                document.getElementById('feedback-ui').classList.remove('hidden');
+                gsap.to('#feedback-ui', { opacity: 1, scale: 1, duration: 0.8, ease: 'back.out' });
+            }});
+        }
+
+        function finishQuiz() {
+            try {
+                if (window.parent && typeof window.parent.nextSlide === 'function') {
+                    window.parent.nextSlide();
+                    return;
+                }
+            } catch (e) {}
+            window.location.href = 'slide-7.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            init();
+            gsap.to('.header-anim', { opacity: 1, y: 0, duration: 0.8, delay: 0.2 });
+            gsap.to('.content-anim', { opacity: 1, y: 0, duration: 0.8, delay: 0.4 });
+            gsap.to('.footer-anim', { opacity: 1, y: 0, duration: 0.8, delay: 1 });
+        });
+
+        window.setTheme = (theme) => {
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+        };
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warm-up - Boston English Center</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Epilogue:wght@300;400;500;600;700;800;900&family=Cabinet+Grotesk:wght@400;500;700;800;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Epilogue', 'sans-serif'],
+                        display: ['Cabinet Grotesk', 'sans-serif']
+                    },
+                    colors: {
+                        green: {
+                            500: '#00E5A0',
+                            600: '#00C48A',
+                        },
+                        violet: {
+                            500: '#7C3AED',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .glass-panel {
+            background: rgba(12, 30, 53, 0.4);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .bill-image-container {
+            border-radius: 2.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 4px solid #00E5A0;
+            border-radius: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .question-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            transform: translateX(10px);
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0, 229, 160, 0.2); border-radius: 10px; }
+    </style>
+</head>
+
+<body class="h-full bg-[#050A14] font-sans text-slate-50 overflow-y-auto custom-scrollbar">
+    <div class="relative z-10 flex min-h-[100dvh] flex-col items-center p-6 sm:p-10">
+        <div class="pointer-events-none fixed inset-0 z-0 opacity-20">
+            <div class="absolute top-0 right-0 h-[600px] w-[600px] rounded-full bg-green-500/10 blur-[120px] animate-pulse"></div>
+            <div class="absolute bottom-0 left-0 h-[600px] w-[600px] rounded-full bg-violet-500/10 blur-[120px] animate-pulse"></div>
+        </div>
+
+        <div class="relative z-10 w-full max-w-4xl">
+            <div class="text-center mb-12 opacity-0 header-anim">
+                <div class="inline-flex items-center gap-3 px-6 py-2 rounded-full border border-green-500/20 bg-green-500/10 mb-6">
+                    <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-ping"></span>
+                    <span class="text-[10px] font-black uppercase tracking-[0.4em] text-green-500">Introductory Discussion</span>
+                </div>
+                <h1 class="font-display text-4xl sm:text-6xl font-black mb-4 tracking-tighter">Warm-up <span class="text-green-500 italic">Discussion</span></h1>
+                <p class="text-slate-500 font-medium text-lg">Observe the images and prepare to discuss typical monthly expenses.</p>
+            </div>
+
+            <div class="opacity-0 content-anim mb-16 flex justify-center">
+                <div class="bill-image-container p-4 max-w-3xl">
+                    <img src="../assets/bills-slide4.png" alt="Utility Bills Showcase" class="w-full h-auto rounded-[1.5rem] shadow-xl">
+                </div>
+            </div>
+
+            <div class="opacity-0 content-anim space-y-6 max-w-2xl mx-auto" style="transition-delay: 200ms">
+                <div class="question-card p-6 sm:p-8">
+                    <p class="font-display text-xl sm:text-2xl font-bold text-slate-200">What kind of bills can you see?</p>
+                </div>
+                
+                <div class="question-card p-6 sm:p-8">
+                    <p class="font-display text-xl sm:text-2xl font-bold text-slate-200">How often do you pay your bills?</p>
+                </div>
+
+                <div class="question-card p-6 sm:p-8">
+                    <p class="font-display text-xl sm:text-2xl font-bold text-slate-200">Do you need to go to the bank to pay your bills?</p>
+                </div>
+            </div>
+
+            <div class="mt-20 flex justify-center opacity-0 footer-anim">
+                <button onclick="goToNextSlide()" class="group flex items-center gap-6 px-12 py-5 bg-white text-slate-900 font-black rounded-[2rem] shadow-2xl hover:scale-105 active:scale-95 transition-all">
+                    <span>Continue to Video</span>
+                    <div class="w-10 h-10 rounded-full bg-green-500 flex items-center justify-center transition-transform group-hover:translate-x-1">
+                        <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function goToNextSlide() {
+            try {
+                if (window.parent && typeof window.parent.nextSlide === 'function') {
+                    window.parent.nextSlide();
+                    return;
+                }
+            } catch (e) {}
+            window.location.href = 'slide-5.html';
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            gsap.to('.header-anim', { opacity: 1, y: 0, duration: 0.8, delay: 0.2 });
+            gsap.to('.content-anim', { opacity: 1, y: 0, duration: 0.8, stagger: 0.3, delay: 0.4 });
+            gsap.to('.footer-anim', { opacity: 1, y: 0, duration: 0.8, delay: 1 });
+        });
+
+        window.setTheme = (theme) => {
+            document.documentElement.classList.toggle('dark', theme === 'dark');
+        };
+    </script>
+</body>
+
+</html>

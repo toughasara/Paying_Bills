@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Boston English Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Cabinet+Grotesk:wght@300;400;500;700;800&display=swap"
+    rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Epilogue:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap"
+    rel="stylesheet">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none
+    }
+
+    :root {
+      --abyss: #050A14;
+      --deep: #071020;
+      --surface: #091525;
+      --card: #0C1E35;
+      --card-2: #102540;
+      --lift: #142B48;
+
+      --green: #00E5A0;
+      --green-2: #00C48A;
+      --green-3: #009966;
+      --green-g: rgba(0, 229, 160, 0.18);
+      --green-gs: rgba(0, 229, 160, 0.35);
+
+      --violet: #7C3AED;
+      --violet-2: #5B21B6;
+      --violet-g: rgba(124, 58, 237, 0.25);
+
+      --cyan: #22D3EE;
+      --cyan-g: rgba(34, 211, 238, 0.15);
+
+      --border: rgba(0, 229, 160, 0.1);
+      --border-2: rgba(255, 255, 255, 0.05);
+      --border-3: rgba(0, 229, 160, 0.25);
+
+      --t1: #C8E8DC;
+      --t2: #4D7A68;
+      --t3: #1E3D30;
+
+      --sidebar-w: 260px;
+      --rail-w: 52px;
+      --header-h: 60px;
+      --footer-h: 60px;
+      --radius: 14px;
+    }
+
+    html:not(.dark) {
+      --abyss: #EEF7F3;
+      --deep: #F4FBF7;
+      --surface: #FFFFFF;
+      --card: #FFFFFF;
+      --card-2: #F0F9F4;
+      --lift: #E5F5EC;
+
+      --green: #00A870;
+      --green-2: #008055;
+      --green-3: #006644;
+      --green-g: rgba(0, 168, 112, 0.12);
+      --green-gs: rgba(0, 168, 112, 0.22);
+
+      --violet: #6D28D9;
+      --violet-2: #4C1D95;
+      --violet-g: rgba(109, 40, 217, 0.12);
+
+      --cyan: #0891B2;
+      --cyan-g: rgba(8, 145, 178, 0.1);
+
+      --border: rgba(0, 168, 112, 0.15);
+      --border-2: rgba(0, 0, 0, 0.06);
+      --border-3: rgba(0, 168, 112, 0.3);
+
+      --t1: #0A2018;
+      --t2: #3D6A55;
+      --t3: #99BFB0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden
+    }
+
+    body {
+      font-family: 'Epilogue', sans-serif;
+      background: var(--abyss);
+      color: var(--t1);
+      display: flex;
+      flex-direction: column;
+      transition: background 0.4s, color 0.4s;
+    }
+
+    #cosmos {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    #cosmos-canvas {
+      position: absolute;
+      inset: 0;
+      transition: opacity 0.6s;
+      opacity: 1
+    }
+
+    .neb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(90px);
+      transition: opacity 0.6s
+    }
+
+    .neb-1 {
+      width: 800px;
+      height: 800px;
+      top: -220px;
+      left: -120px;
+      background: radial-gradient(circle, rgba(0, 229, 160, 0.13) 0%, transparent 65%);
+      animation: nebFloat1 12s ease-in-out infinite alternate
+    }
+
+    .neb-2 {
+      width: 700px;
+      height: 700px;
+      bottom: -160px;
+      right: -100px;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.16) 0%, transparent 65%);
+      animation: nebFloat2 16s ease-in-out infinite alternate-reverse
+    }
+
+    .neb-3 {
+      width: 500px;
+      height: 500px;
+      top: 35%;
+      left: 35%;
+      background: radial-gradient(circle, rgba(34, 211, 238, 0.07) 0%, transparent 65%);
+      animation: nebFloat3 20s ease-in-out infinite alternate
+    }
+
+    .neb-4 {
+      width: 350px;
+      height: 350px;
+      top: 10%;
+      right: 25%;
+      background: radial-gradient(circle, rgba(0, 229, 160, 0.06) 0%, transparent 60%);
+      animation: nebFloat1 25s ease-in-out infinite alternate-reverse
+    }
+
+    html:not(.dark) .neb-1 {
+      background: radial-gradient(circle, rgba(0, 168, 112, 0.08) 0%, transparent 65%)
+    }
+
+    html:not(.dark) .neb-2 {
+      background: radial-gradient(circle, rgba(109, 40, 217, 0.07) 0%, transparent 65%)
+    }
+
+    html:not(.dark) .neb-3,
+    html:not(.dark) .neb-4 {
+      opacity: 0.3
+    }
+
+    @keyframes nebFloat1 {
+      0% {
+        transform: scale(1) translate(0px, 0px)
+      }
+
+      33% {
+        transform: scale(1.08) translate(20px, -15px)
+      }
+
+      66% {
+        transform: scale(0.96) translate(-10px, 20px)
+      }
+
+      100% {
+        transform: scale(1.12) translate(15px, -25px)
+      }
+    }
+
+    @keyframes nebFloat2 {
+      0% {
+        transform: scale(1) translate(0px, 0px)
+      }
+
+      40% {
+        transform: scale(1.1) translate(-18px, 12px)
+      }
+
+      70% {
+        transform: scale(0.94) translate(12px, -18px)
+      }
+
+      100% {
+        transform: scale(1.08) translate(-20px, 10px)
+      }
+    }
+
+    @keyframes nebFloat3 {
+      0% {
+        transform: scale(1) rotate(0deg)
+      }
+
+      50% {
+        transform: scale(1.15) rotate(10deg) translate(10px, -10px)
+      }
+
+      100% {
+        transform: scale(0.92) rotate(-8deg) translate(-8px, 15px)
+      }
+    }
+
+    .persp-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 229, 160, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 160, 0.05) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 100%, rgba(0, 0, 0, 0.8) 0%, transparent 80%);
+      opacity: 0;
+      transition: opacity 0.6s;
+      animation: gridScroll 8s linear infinite;
+    }
+
+    html.dark .persp-grid {
+      opacity: 1
+    }
+
+    html:not(.dark) .persp-grid {
+      opacity: 0.4;
+      background-image: linear-gradient(rgba(0, 168, 112, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 168, 112, 0.06) 1px, transparent 1px)
+    }
+
+    @keyframes gridScroll {
+      0% {
+        background-position: 0 0
+      }
+
+      100% {
+        background-position: 40px 40px
+      }
+    }
+
+    .shell {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: flex;
+      overflow: hidden
+    }
+
+    .rail {
+      width: var(--rail-w);
+      flex-shrink: 0;
+      background: rgba(9, 21, 37, 0.85);
+      backdrop-filter: blur(20px);
+      border-right: 1px solid var(--border-2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px 0 16px;
+      gap: 2px;
+      z-index: 40;
+      transition: background 0.4s;
+    }
+
+    html:not(.dark) .rail {
+      background: rgba(255, 255, 255, 0.88)
+    }
+
+    .rail-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--green), var(--cyan));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px var(--green-g), 0 0 40px var(--green-g);
+      margin-bottom: 14px;
+      flex-shrink: 0;
+      transition: box-shadow 0.3s;
+    }
+
+    .rail-logo:hover {
+      box-shadow: 0 0 28px var(--green-gs)
+    }
+
+    .rail-logo svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: #021A10;
+      stroke-width: 2.5
+    }
+
+    .rail-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--t2);
+      transition: all 0.2s;
+      position: relative;
+    }
+
+    .rail-icon svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2
+    }
+
+    .rail-icon:hover {
+      background: var(--border);
+      color: var(--t1)
+    }
+
+    .rail-icon.on {
+      color: var(--green)
+    }
+
+    .rail-icon.on::after {
+      content: '';
+      position: absolute;
+      left: -1px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 18px;
+      border-radius: 0 3px 3px 0;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green-gs);
+    }
+
+    .rail-sep {
+      width: 28px;
+      height: 1px;
+      background: var(--border-2);
+      margin: 6px 0
+    }
+
+    .rail-spacer {
+      flex: 1
+    }
+
+    .rail-icon[title] {
+      position: relative
+    }
+
+    .rail-icon[title]::before {
+      content: attr(title);
+      position: absolute;
+      left: calc(100% + 10px);
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--t1);
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 4px 9px;
+      border-radius: 7px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s;
+      z-index: 200;
+    }
+
+    .rail-icon[title]:hover::before {
+      opacity: 1
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden
+    }
+
+    header {
+      height: var(--header-h);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 10px;
+      background: rgba(7, 16, 32, 0.75);
+      backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border-2);
+      z-index: 30;
+      transition: background 0.4s;
+    }
+
+    html:not(.dark) header {
+      background: rgba(255, 255, 255, 0.82)
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--t2);
+      font-weight: 500;
+    }
+
+    .bc-sep {
+      color: var(--t3);
+      font-size: 0.7rem
+    }
+
+    .bc-active {
+      color: var(--green);
+      font-weight: 700
+    }
+
+    .slide-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 5px 12px;
+      transition: border-color 0.2s;
+    }
+
+    .slide-pill:hover {
+      border-color: var(--border-3)
+    }
+
+    .sp-idx {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      font-weight: 700;
+      background: rgba(0, 229, 160, 0.12);
+      color: var(--green);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    .sp-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--t1);
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap
+    }
+
+    .prog-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border-2);
+      border-radius: 9px;
+      padding: 6px 12px;
+    }
+
+    .prog-lbl {
+      font-size: 0.6rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--t2)
+    }
+
+    .prog-bar {
+      width: 72px;
+      height: 2px;
+      background: var(--border-2);
+      border-radius: 1px;
+      overflow: hidden
+    }
+
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      border-radius: 1px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1)
+    }
+
+    .prog-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--green);
+      font-weight: 700;
+      min-width: 26px
+    }
+
+    .cue-wrap {
+      position: relative
+    }
+
+    .cue-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--violet), var(--violet-2));
+      color: #fff;
+      font-family: 'Epilogue', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      box-shadow: 0 3px 14px var(--violet-g);
+      transition: all 0.25s;
+      white-space: nowrap;
+    }
+
+    .cue-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px var(--violet-g)
+    }
+
+    .cue-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #C4B5FD;
+      animation: blink 1.6s ease-in-out infinite
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1)
+      }
+
+      50% {
+        opacity: 0.3;
+        transform: scale(0.7)
+      }
+    }
+
+    .cue-drop {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 310px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      z-index: 200;
+      box-shadow: 0 16px 50px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px) scale(0.98);
+      transition: all 0.28s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+
+    .cue-drop.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1)
+    }
+
+    .cue-hd {
+      font-size: 0.58rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--violet);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .cue-hd::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border)
+    }
+
+    .cue-row {
+      display: flex;
+      gap: 9px;
+      padding: 8px 0;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: var(--t2);
+      border-bottom: 1px solid var(--border-2)
+    }
+
+    .cue-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0
+    }
+
+    .cue-row::before {
+      content: '▸';
+      color: var(--green);
+      flex-shrink: 0;
+      font-size: 0.65rem;
+      margin-top: 3px
+    }
+
+    .cue-empty {
+      font-size: 0.75rem;
+      color: var(--t3);
+      text-align: center;
+      padding: 10px;
+      font-style: italic
+    }
+
+    header .gap {
+      flex: 1
+    }
+
+    .ctrl-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border-2);
+      color: var(--t2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+      font-size: 0.85rem;
+    }
+
+    .ctrl-btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--border-3);
+      color: var(--green);
+      background: rgba(0, 229, 160, 0.05)
+    }
+
+    .mobile-menu {
+      display: none
+    }
+
+    @media(max-width:1023px) {
+      .mobile-menu {
+        display: flex
+      }
+    }
+
+    .content-row {
+      flex: 1;
+      display: flex;
+      overflow: hidden
+    }
+
+    .canvas-area {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      background: var(--abyss);
+    }
+
+    #zoom-wrap {
+      width: 100%;
+      height: 100%;
+      transition: transform 0.3s ease;
+      transform-origin: center;
+    }
+
+    #slides-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: translateX(30px);
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(0)
+    }
+
+    .slide.prev {
+      transform: translateX(-30px)
+    }
+
+    .slide iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      pointer-events: none
+    }
+
+    .slide.active iframe {
+      pointer-events: auto
+    }
+
+    .nav-sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      background: rgba(7, 16, 32, 0.88);
+      backdrop-filter: blur(24px);
+      border-right: 1px solid var(--border-2);
+      order: -1;
+      display: flex;
+      flex-direction: column;
+      z-index: 30;
+      transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), background 0.4s;
+    }
+
+    html:not(.dark) .nav-sidebar {
+      background: rgba(248, 253, 250, 0.92)
+    }
+
+    .ns-head {
+      padding: 18px 16px 14px;
+      border-bottom: 1px solid var(--border-2);
+      flex-shrink: 0;
+    }
+
+    .ns-head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px
+    }
+
+    .ns-title {
+      font-size: 0.58rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--t2)
+    }
+
+    .ns-close {
+      display: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--card);
+      border: 1px solid var(--border-2);
+      color: var(--t2);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ns-close svg {
+      width: 12px;
+      height: 12px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.5
+    }
+
+    @media(max-width:1023px) {
+      .ns-close {
+        display: flex
+      }
+    }
+
+    .unit-block {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .unit-orb {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--green-3), var(--green-2));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+    }
+
+    .unit-meta p {
+      font-size: 0.58rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--t2)
+    }
+
+    .unit-meta h3 {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--t1);
+      margin-top: 2px;
+      line-height: 1.2
+    }
+
+    .ns-prog {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px
+    }
+
+    .nsp-track {
+      flex: 1;
+      height: 2px;
+      background: var(--border-2);
+      border-radius: 1px;
+      overflow: hidden
+    }
+
+    .nsp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green), var(--cyan));
+      border-radius: 1px;
+      transition: width 0.8s ease
+    }
+
+    .nsp-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--green);
+      font-weight: 700
+    }
+
+    .ns-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ns-list::-webkit-scrollbar {
+      width: 3px
+    }
+
+    .ns-list::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    .ns-list::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 2px
+    }
+
+    .sc {
+      border-radius: 12px;
+      border: 1px solid var(--border-2);
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.01), rgba(0, 229, 160, 0.02));
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sc:hover {
+      background: rgba(0, 229, 160, 0.08);
+      border-color: var(--border);
+      transform: translateX(2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(0, 229, 160, 0.08) inset;
+    }
+
+    .sc.active {
+      background: linear-gradient(135deg, rgba(0, 229, 160, 0.11), rgba(34, 211, 238, 0.08));
+      border-color: var(--green-2);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18), 0 0 20px var(--green-g);
+    }
+
+    .sc.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(180deg, var(--green), var(--cyan));
+      box-shadow: 0 0 10px var(--green-gs);
+    }
+
+    .sc-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      background: var(--card-2);
+      border: 1px solid var(--border-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--t2);
+      transition: all 0.22s;
+    }
+
+    .sc.active .sc-num {
+      background: linear-gradient(135deg, rgba(0, 229, 160, 0.2), rgba(34, 211, 238, 0.14));
+      border-color: var(--border-3);
+      color: var(--green);
+      box-shadow: 0 0 14px var(--green-g);
+    }
+
+    .sc-body {
+      flex: 1;
+      overflow: hidden
+    }
+
+    .sc-lbl {
+      font-size: 0.56rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--t2);
+      margin-bottom: 3px
+    }
+
+    .sc-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--t1);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.3
+    }
+
+    .sc.active .sc-name {
+      color: var(--green)
+    }
+
+    .sc-status {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--border-2);
+      flex-shrink: 0;
+      transition: all 0.22s
+    }
+
+    .sc.active .sc-status {
+      background: var(--green);
+      box-shadow: 0 0 7px var(--green-gs)
+    }
+
+    footer {
+      height: var(--footer-h);
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: auto auto auto 1fr auto;
+      align-items: center;
+      padding: 0 20px;
+      gap: 10px;
+      background: rgba(7, 16, 32, 0.8);
+      backdrop-filter: blur(24px);
+      border-top: 1px solid var(--border-2);
+      z-index: 30;
+      transition: background 0.4s;
+    }
+
+    html:not(.dark) footer {
+      background: rgba(255, 255, 255, 0.82)
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-family: 'Epilogue', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      transition: all 0.22s ease, box-shadow 0.25s ease;
+    }
+
+    .nav-btn svg {
+      width: 15px;
+      height: 15px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2.5
+    }
+
+    .nav-btn.back {
+      background: linear-gradient(135deg, var(--card), var(--card-2));
+      border: 1px solid var(--border-2);
+      color: var(--t1);
+    }
+
+    .nav-btn.back:hover {
+      border-color: var(--border-3);
+      color: var(--green);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.97)
+    }
+
+    .nav-btn.fwd {
+      background: linear-gradient(135deg, var(--green-2), var(--green));
+      color: #021A10;
+      box-shadow: 0 4px 16px var(--green-g);
+      border: 1px solid transparent;
+      justify-self: end;
+    }
+
+    .nav-btn.fwd:hover {
+      box-shadow: 0 8px 24px var(--green-gs);
+      transform: translateY(-1px);
+    }
+
+    .counter {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--card);
+      border: 1px solid var(--border-2);
+      border-radius: 9px;
+      padding: 7px 12px;
+    }
+
+    .c-cur {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--green)
+    }
+
+    .c-sep {
+      font-size: 0.65rem;
+      color: var(--t3);
+      margin: 0 2px
+    }
+
+    .c-tot {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: var(--t2)
+    }
+
+    .zoom-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: var(--card);
+      border: 1px solid var(--border-2);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .z-btn {
+      width: 30px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--t2);
+      font-size: 1rem;
+      transition: all 0.15s;
+    }
+
+    .z-btn:hover {
+      background: var(--border);
+      color: var(--green)
+    }
+
+    .z-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--t1);
+      min-width: 36px;
+      text-align: center;
+      border-left: 1px solid var(--border-2);
+      border-right: 1px solid var(--border-2);
+      line-height: 34px
+    }
+
+    .mob-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    @media(max-width:1023px) {
+      .mob-overlay {
+        display: block
+      }
+
+      .mob-overlay.open {
+        opacity: 1;
+        pointer-events: auto
+      }
+
+      .nav-sidebar {
+        position: fixed;
+        inset-y: 0;
+        left: 0;
+        right: auto;
+        z-index: 70;
+        transform: translateX(-100%);
+        box-shadow: 20px 0 60px rgba(0, 0, 0, 0.4);
+      }
+
+      .nav-sidebar.open {
+        transform: translateX(0)
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="cosmos">
+    <canvas id="cosmos-canvas"></canvas>
+    <div class="persp-grid"></div>
+    <div class="neb neb-1"></div>
+    <div class="neb neb-2"></div>
+    <div class="neb neb-3"></div>
+    <div class="neb neb-4"></div>
+  </div>
+
+  <div class="shell">
+
+    <nav class="rail">
+      <div class="rail-logo">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+        </svg>
+      </div>
+      <button class="rail-icon on" title="Slides">
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="3" width="18" height="14" rx="2" />
+          <path d="M8 21h8M12 17v4" />
+        </svg>
+      </button>
+      <button class="rail-icon" title="Progress">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 3v18h18" />
+          <path d="M7 16l4-4 4 4 4-6" />
+        </svg>
+      </button>
+      <button class="rail-icon" title="Students">
+        <svg viewBox="0 0 24 24">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+        </svg>
+      </button>
+      <div class="rail-sep"></div>
+      <button class="rail-icon" title="Resources">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 19.5A2.5 2.5 0 016.5 17H20" />
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z" />
+        </svg>
+      </button>
+      <div class="rail-spacer"></div>
+      <div class="rail-sep"></div>
+      <button class="rail-icon" title="Settings">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="3" />
+          <path
+            d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+        </svg>
+      </button>
+    </nav>
+
+    <div class="main">
+
+      <header>
+        <div class="breadcrumb">
+          <span>BEC</span>
+          <span class="bc-sep">›</span>
+          <span>Unit 01</span>
+          <span class="bc-sep">›</span>
+          <span class="bc-active" id="bc-slide">—</span>
+        </div>
+
+        <div class="slide-pill" id="slide-pill">
+          <span class="sp-idx" id="sp-idx">01</span>
+          <span class="sp-title" id="sp-title">Loading…</span>
+        </div>
+
+        <div class="gap"></div>
+
+        <div class="prog-wrap">
+          <span class="prog-lbl">Course</span>
+          <div class="prog-bar">
+            <div class="prog-fill" id="prog-fill" style="width:0%"></div>
+          </div>
+          <span class="prog-pct" id="prog-pct">0%</span>
+        </div>
+
+        <div class="cue-wrap">
+          <button class="cue-btn" id="cue-btn">
+            <div class="cue-dot"></div>
+            <span>Teacher Cue</span>
+          </button>
+          <div class="cue-drop" id="cue-drop">
+            <div class="cue-hd">
+              <svg width="8" height="8" viewBox="0 0 8 8" fill="currentColor" style="color:var(--violet)">
+                <circle cx="4" cy="4" r="4" />
+              </svg>
+              Instructional Guide
+            </div>
+            <div id="cue-body" class="cue-empty">No cues for this slide.</div>
+          </div>
+        </div>
+
+        <button class="ctrl-btn" onclick="toggleTheme()" id="theme-btn" title="Toggle theme">🌙</button>
+        <button class="ctrl-btn" onclick="toggleFS()">
+          <svg viewBox="0 0 24 24">
+            <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3" />
+          </svg>
+        </button>
+        <button class="ctrl-btn mobile-menu" id="mob-menu">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </header>
+
+      <div class="content-row">
+        <div class="canvas-area">
+          <div id="zoom-wrap">
+            <div id="slides-wrap">
+              <template id="stpl">
+                <div class="slide">
+                  <iframe src="" scrolling="yes"></iframe>
+                </div>
+              </template>
+            </div>
+          </div>
+        </div>
+
+        <div class="mob-overlay" id="mob-overlay"></div>
+
+        <aside class="nav-sidebar" id="nav-sidebar">
+          <div class="ns-head">
+            <div class="ns-head-row">
+              <span class="ns-title">Navigator</span>
+              <button class="ns-close" id="ns-close">
+                <svg viewBox="0 0 24 24">
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <div class="unit-block">
+              <div class="unit-orb">📚</div>
+              <div class="unit-meta">
+                <p>Unit 01 · A1 Beginner</p>
+                <h3>Introduction & Greetings</h3>
+              </div>
+            </div>
+            <div class="ns-prog">
+              <div class="nsp-track">
+                <div class="nsp-fill" id="nsp-fill" style="width:0%"></div>
+              </div>
+              <span class="nsp-pct" id="nsp-pct">0%</span>
+            </div>
+          </div>
+          <div class="ns-list" id="ns-list"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <button class="nav-btn back" onclick="prevSlide()">
+      <svg viewBox="0 0 24 24">
+        <path d="M15 19l-7-7 7-7" />
+      </svg>
+      <span>Prev</span>
+    </button>
+    <div class="counter">
+      <span class="c-cur" id="c-cur">01</span>
+      <span class="c-sep">/</span>
+      <span class="c-tot" id="c-tot">03</span>
+    </div>
+    <div class="zoom-ctrl">
+      <button class="z-btn" onclick="zoom(-0.1)">−</button>
+      <span class="z-val" id="z-val">100%</span>
+      <button class="z-btn" onclick="zoom(0.1)">+</button>
+    </div>
+    <div></div>
+    <button class="nav-btn fwd" onclick="nextSlide()">
+      <span>Next Slide</span>
+      <svg viewBox="0 0 24 24">
+        <path d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+  </footer>
+
+  <script>
+    const SLIDES = [
+      { title: "Paying Bills", src: "chapter-0/slide-1.html", cue: ["Welcome students to the lesson.", "Introduce the topic: Paying Bills."] },
+      { title: "Listen & Answer", src: "chapter-0/slide-2.html", cue: ["Play the conversations and ask students to answer True/False questions."] },
+      { title: "Learning Goals", src: "chapter-0/slide-3.html", cue: ["Review the goals of today's lesson with the students."] },
+      { title: "Warm-up", src: "chapter-0/slide-4.html", cue: ["Discuss daily expenses and how students manage their bills."] },
+      { title: "Video Lesson", src: "chapter-0/slide-5.html", cue: ["Watch the video 'Paying a bill at the bank'.", "Read the dialogue script together."] },
+      { title: "Video Quiz", src: "chapter-0/slide-6.html", cue: ["Test understanding of the video content."] },
+      { title: "Reading", src: "chapter-0/slide-7.html", cue: ["Read the passage about utility bills.", "Discuss new vocabulary."] },
+      { title: "At the Bank", src: "chapter-0/slide-8.html", cue: ["Practice common phrases used at a bank."] },
+      { title: "Key Phrases", src: "chapter-0/slide-9.html", cue: ["Review and listen to key phrases."] },
+      { title: "Vocabulary", src: "chapter-0/slide-10.html", cue: ["Study the visual vocabulary grid."] },
+      { title: "Vocab Quiz", src: "chapter-0/slide-11.html", cue: ["Challenge students with a vocabulary assessment."] },
+      { title: "Fill Blanks", src: "chapter-0/slide-12.html", cue: ["Interactive drag and drop exercise to practice sentence building."] },
+      { title: "Wrap-up", src: "chapter-0/slide-13.html", cue: ["Summarize the lesson and provide final feedback."] }
+    ];
+    const PRELOAD = 2;
+    const S = { cur: 0, zv: 1, loaded: new Set(), els: [] };
+
+    (() => {
+      const cv = document.getElementById('cosmos-canvas');
+      const ctx = cv.getContext('2d');
+      let stars = [], shooters = [], particles = [];
+      let frame = 0;
+
+      function resize() { cv.width = innerWidth; cv.height = innerHeight; mkStars() }
+
+      function mkStars() {
+        stars = [];
+        for (let i = 0; i < 200; i++) {
+          stars.push({
+            x: Math.random() * cv.width, y: Math.random() * cv.height,
+            r: Math.random() * 1.3 + 0.2,
+            a: Math.random(), da: (Math.random() - 0.5) * 0.006,
+            spd: Math.random() * 0.05 + 0.01,
+            green: Math.random() < 0.12
+          });
+        }
+        particles = [];
+        for (let i = 0; i < 8; i++) {
+          particles.push({
+            x: Math.random() * cv.width, y: Math.random() * cv.height,
+            r: Math.random() * 3 + 1.5,
+            a: Math.random() * 0.4 + 0.1, da: (Math.random() - 0.5) * 0.003,
+            vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.2,
+            green: Math.random() < 0.5
+          });
+        }
+      }
+
+      function spawnShooter() {
+        shooters.push({
+          x: Math.random() * cv.width * 0.7,
+          y: Math.random() * cv.height * 0.4,
+          len: Math.random() * 100 + 80,
+          spd: Math.random() * 8 + 6,
+          angle: Math.PI / 6 + Math.random() * 0.3,
+          a: 1, life: 1
+        });
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        frame++;
+        const dark = document.documentElement.classList.contains('dark');
+
+        if (dark && frame % 220 === 0 && Math.random() < 0.7) spawnShooter();
+
+        stars.forEach(s => {
+          s.a += s.da; if (s.a <= 0 || s.a >= 1) s.da *= -1;
+          if (dark) {
+            s.y -= s.spd; if (s.y < 0) { s.y = cv.height; s.x = Math.random() * cv.width }
+          }
+          const alpha = dark ? s.a * 0.8 : s.a * 0.25;
+          if (!dark && s.r < 0.8) { return }
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = s.green
+            ? `rgba(0,229,160,${alpha})`
+            : dark ? `rgba(180,220,210,${alpha})` : `rgba(0,168,112,${alpha * 0.5})`;
+          ctx.fill();
+        });
+
+        particles.forEach(p => {
+          p.a += p.da; if (p.a <= 0.05 || p.a >= 0.55) p.da *= -1;
+          p.x += p.vx; p.y += p.vy;
+          if (p.x < 0) p.x = cv.width; if (p.x > cv.width) p.x = 0;
+          if (p.y < 0) p.y = cv.height; if (p.y > cv.height) p.y = 0;
+          const alpha = dark ? p.a : p.a * 0.3;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = p.green ? `rgba(0,229,160,${alpha})` : `rgba(34,211,238,${alpha})`;
+          ctx.fill();
+        });
+
+        shooters = shooters.filter(s => s.a > 0);
+        shooters.forEach(s => {
+          s.x += Math.cos(s.angle) * s.spd;
+          s.y += Math.sin(s.angle) * s.spd;
+          s.a -= 0.022;
+          const tail = { x: s.x - Math.cos(s.angle) * s.len, y: s.y - Math.sin(s.angle) * s.len };
+          const grad = ctx.createLinearGradient(tail.x, tail.y, s.x, s.y);
+          grad.addColorStop(0, 'rgba(0,229,160,0)');
+          grad.addColorStop(1, `rgba(0,229,160,${s.a * 0.9})`);
+          ctx.beginPath();
+          ctx.moveTo(tail.x, tail.y); ctx.lineTo(s.x, s.y);
+          ctx.strokeStyle = grad; ctx.lineWidth = 1.5;
+          ctx.stroke();
+          ctx.beginPath(); ctx.arc(s.x, s.y, 2, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(180,255,230,${s.a})`; ctx.fill();
+        });
+
+        requestAnimationFrame(draw);
+      }
+
+      addEventListener('resize', resize);
+      resize(); draw();
+    })();
+
+    function toggleTheme() {
+      const d = document.documentElement.classList.toggle('dark');
+      document.getElementById('theme-btn').textContent = d ? '🌙' : '☀️';
+      try { localStorage.setItem('bec-theme', d ? 'dark' : 'light') } catch (e) { }
+      syncIframeThemes();
+    }
+    (() => {
+      try {
+        const t = localStorage.getItem('bec-theme');
+        const d = t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches;
+        document.documentElement.classList.toggle('dark', d);
+        document.getElementById('theme-btn').textContent = d ? '🌙' : '☀️';
+      } catch (e) { }
+    })();
+    function syncIframeThemes() {
+      const d = document.documentElement.classList.contains('dark');
+      S.els.forEach(el => {
+        const iframe = el.querySelector('iframe');
+        try { if (iframe && typeof iframe.contentWindow?.setTheme === 'function') iframe.contentWindow.setTheme(d ? 'dark' : 'light') } catch (e) { }
+      });
+    }
+
+    const cueBtn = document.getElementById('cue-btn');
+    const cueDrop = document.getElementById('cue-drop');
+    cueBtn.addEventListener('click', e => { e.stopPropagation(); cueDrop.classList.toggle('open') });
+    document.addEventListener('click', () => cueDrop.classList.remove('open'));
+    cueDrop.addEventListener('click', e => e.stopPropagation());
+
+    const sidebar = document.getElementById('nav-sidebar');
+    const overlay = document.getElementById('mob-overlay');
+    const mobMenu = document.getElementById('mob-menu');
+    const nsClose = document.getElementById('ns-close');
+    const openSidebar = () => { sidebar.classList.add('open'); overlay.classList.add('open') };
+    const closeSidebar = () => { sidebar.classList.remove('open'); overlay.classList.remove('open') };
+    mobMenu.addEventListener('click', openSidebar);
+    nsClose.addEventListener('click', closeSidebar);
+    overlay.addEventListener('click', closeSidebar);
+
+    function buildSlides() {
+      const wrap = document.getElementById('slides-wrap');
+      const tpl = document.getElementById('stpl');
+      SLIDES.forEach((s, i) => {
+        const el = tpl.content.cloneNode(true).querySelector('.slide');
+        el.querySelector('iframe').onload = () => {
+          const d = document.documentElement.classList.contains('dark');
+          try { const iw = el.querySelector('iframe').contentWindow; if (typeof iw?.setTheme === 'function') iw.setTheme(d ? 'dark' : 'light') } catch (e) { }
+        };
+        wrap.appendChild(el);
+      });
+      S.els = [...document.querySelectorAll('.slide')];
+    }
+
+    function buildList() {
+      const list = document.getElementById('ns-list');
+      SLIDES.forEach((s, i) => {
+        const c = document.createElement('div');
+        c.className = 'sc';
+        c.innerHTML = `
+      <div class="sc-num">${String(i + 1).padStart(2, '0')}</div>
+      <div class="sc-body">
+        <div class="sc-lbl">Slide ${i + 1}</div>
+        <div class="sc-name">${s.title}</div>
+      </div>
+      <div class="sc-status"></div>`;
+        c.addEventListener('click', () => { goTo(i); closeSidebar() });
+        list.appendChild(c);
+      });
+    }
+
+    function loadSlide(i) {
+      if (i < 0 || i >= SLIDES.length || S.loaded.has(i)) return;
+      const iframe = S.els[i]?.querySelector('iframe');
+      if (!iframe || !SLIDES[i].src) return;
+      iframe.src = SLIDES[i].src;
+      S.loaded.add(i);
+    }
+
+    function updateUI() {
+      const i = S.cur, n = SLIDES.length;
+      const pct = Math.round((i + 1) / n * 100);
+
+      S.els.forEach((el, idx) => {
+        el.classList.toggle('active', idx === i);
+        el.classList.toggle('prev', idx < i);
+      });
+      loadSlide(i);
+      for (let k = 1; k <= PRELOAD; k++)loadSlide(i + k);
+
+      document.querySelectorAll('.sc').forEach((c, idx) => c.classList.toggle('active', idx === i));
+      document.querySelectorAll('.sc')[i]?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      const pctStr = pct + '%';
+      document.getElementById('prog-fill').style.width = pctStr;
+      document.getElementById('prog-pct').textContent = pctStr;
+      document.getElementById('nsp-fill').style.width = pctStr;
+      document.getElementById('nsp-pct').textContent = pctStr;
+
+      document.getElementById('c-cur').textContent = String(i + 1).padStart(2, '0');
+      document.getElementById('c-tot').textContent = String(n).padStart(2, '0');
+      const t = SLIDES[i].title;
+      document.getElementById('bc-slide').textContent = t;
+      document.getElementById('sp-idx').textContent = String(i + 1).padStart(2, '0');
+      document.getElementById('sp-title').textContent = t;
+
+      const cues = SLIDES[i].cue || [];
+      document.getElementById('cue-body').innerHTML = cues.length
+        ? cues.map(c => `<div class="cue-row">${c}</div>`).join('')
+        : '<div class="cue-empty">No cues for this slide.</div>';
+
+      const active = S.els[i];
+      if (active) {
+        setTimeout(() => {
+          try { const iw = active.querySelector('iframe').contentWindow; if (typeof iw?.resetSlide === 'function') iw.resetSlide() } catch (e) { }
+        }, 120);
+      }
+    }
+
+    function stopAudio() {
+      const iw = S.els[S.cur]?.querySelector('iframe')?.contentWindow;
+      try { if (typeof iw?.stopSlideAudio === 'function') iw.stopSlideAudio() } catch (e) { }
+    }
+    function nextSlide() { if (S.cur < SLIDES.length - 1) { stopAudio(); S.cur++; updateUI() } }
+    function prevSlide() { if (S.cur > 0) { stopAudio(); S.cur--; updateUI() } }
+    function goTo(i) { stopAudio(); S.cur = i; updateUI() }
+
+    function zoom(d) {
+      S.zv = Math.min(2, Math.max(0.5, S.zv + d));
+      document.getElementById('zoom-wrap').style.transform = `scale(${S.zv})`;
+      document.getElementById('z-val').textContent = Math.round(S.zv * 100) + '%';
+    }
+    function toggleFS() { !document.fullscreenElement ? document.documentElement.requestFullscreen?.() : document.exitFullscreen?.() }
+
+    addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+    addEventListener('message', e => {
+      if (e.data?.type === 'BEC_NAV') {
+        if (e.data.action === 'next') nextSlide();
+        if (e.data.action === 'prev') prevSlide();
+      }
+    });
+
+    buildSlides(); buildList(); updateUI();
+  </script>
+</body>
+
+</html>
